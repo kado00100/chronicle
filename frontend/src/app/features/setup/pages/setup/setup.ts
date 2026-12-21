@@ -1,3 +1,4 @@
+import { phraseBreak } from '../../../../core/services/literals';
 import { Autofocus } from '../../../../shared/directives/autofocus/autofocus';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -90,8 +91,9 @@ export class Setup {
     },
   });
 
+  /** A screen text, with Japanese broken into phrases for line wrapping (see `phraseBreak`). */
   protected t(key: string, fallback = ''): string {
-    return this.library.text(key, fallback);
+    return phraseBreak(this.library.text(key, fallback));
   }
 
   /** "Players" from the original's plate ("2 Players"; it has none for five). */

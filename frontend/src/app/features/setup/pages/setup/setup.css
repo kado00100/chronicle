@@ -1,5 +1,8 @@
 :host {
   display: block;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
 }
 .sheet {
   display: grid;

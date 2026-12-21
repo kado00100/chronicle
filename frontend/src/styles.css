@@ -10,7 +10,7 @@
   --font-title: 'Cinzel', 'IM Fell English SC', 'Zen Antique', Georgia, serif;
   /* Japanese: the story in an old printing-press Mincho (Zen Antique) for its gothic mood;
      rules, setup and app instructions in a plain, readable gothic (BIZ UDPGothic). */
-  --font-body: 'EB Garamond', 'Zen Antique', Georgia, 'Times New Roman', serif;
+  --font-body: 'Zen Antique', 'EB Garamond', Georgia, 'Times New Roman', serif;
   --font-rules: 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
 
   --color-backdrop: #1b1f1d;

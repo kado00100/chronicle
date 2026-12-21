@@ -130,6 +130,7 @@ export function phraseBreak(text: string): string {
   let current = '';
   let openPending = false;
   let depth = 0;
+  let previous = '';
   for (const { segment } of segmenter.segment(text)) {
     const first = segment[0]!;
     const last = current.at(-1) ?? '';
@@ -141,19 +142,31 @@ export function phraseBreak(text: string): string {
       (KANJI.test(last) && KANJI.test(first)) ||
       (KATAKANA.test(last) && KATAKANA.test(first)) ||
       (LATIN.test(last) && (LATIN.test(first) || KANJI.test(first)));
+    // A verb stem before another verb (魅了し|続ける, 押し|広げる) or an honorific お/ご
+    // belongs to the word after it.
+    const joined =
+      (KANJI.test(first) &&
+        /[\u3400-\u9fff][しりきみちびいえけげせねべめれじぎぢ]$/.test(current)) ||
+      /^[おご]$/.test(previous);
     let breakHere = false;
-    if (!current || openPending || (depth > 0 && OPENING.test(current) && current.length < 14)) breakHere = false;
+    if (!current || openPending || joined || (depth > 0 && OPENING.test(current) && current.length < 14)) breakHere = false;
     else if (/^\s+$/.test(segment) || CLOSING.test(first)) breakHere = false;
     else if (afterPunct) breakHere = true;
     else if (afterBracket) breakHere = startsContent;
     else if (startsContent && !compound) breakHere = HIRAGANA.test(last) || CLOSING.test(last);
-    else if (HIRAGANA.test(first) && current.length >= 12 && /[をにがはへとでもの]$/.test(current))
+    else if (
+      HIRAGANA.test(first) &&
+      !/^[をにがはへとでもののやかよねぞ]/.test(segment) &&
+      current.length >= 12 &&
+      /[をにがはへでもの]$/.test(current)
+    )
       breakHere = true;
     if (breakHere) {
       phrases.push(current);
       current = '';
     }
     current += segment;
+    previous = segment;
     openPending = OPENING.test(segment.at(-1) ?? '');
     for (const c of segment) {
       if (OPENING.test(c)) depth++;
