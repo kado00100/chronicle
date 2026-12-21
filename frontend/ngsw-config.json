@@ -34,6 +34,8 @@
         "files": [
           "/content/*/*.json",
           "/content/ui.en.json",
+          "/content/ui.ja.json",
+          "/content/literals.ja.json",
           "/content/changelog.md",
           "/content/assets/manifest.json",
           "/content/assets/voices.json",

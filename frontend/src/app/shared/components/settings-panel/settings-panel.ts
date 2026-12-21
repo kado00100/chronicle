@@ -39,9 +39,9 @@ export class SettingsPanel {
       this.settings.readingMode.set('full');
   }
   protected readonly themes: { value: Theme; label: string }[] = [
-    { value: 'auto', label: 'Automatic' },
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
+    { value: 'auto', label: '自動' },
+    { value: 'light', label: '明るい' },
+    { value: 'dark', label: '暗い' },
   ];
   protected readonly sliders = [
     {
@@ -49,7 +49,7 @@ export class SettingsPanel {
       fallback: 'Music',
       value: this.settings.music,
     },
-    { key: '', fallback: 'Sound effects', value: this.settings.effects },
+    { key: '', fallback: '効果音', value: this.settings.effects },
     {
       key: 'UI/MainMenu/Viewarea/Settings UI/Settings Panel/Panel/Voice',
       fallback: 'Voice',

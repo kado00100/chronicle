@@ -1,7 +1,7 @@
 <section class="paper sheet">
   @if (!link()) {
-    <p>Scoring opens at the end of the game.</p>
-    <a class="btn" routerLink="/play">Back to the story</a>
+    <p>得点計算はゲームの終わりに開く。</p>
+    <a class="btn" routerLink="/play">物語に戻る</a>
   } @else if (phase() === 'entry') {
     <h1 class="heading">{{ t('UI/Scoring/ViewArea/Title', 'Score Entry') }}</h1>
     <!-- Scores, and below them only the tie-breakers a tie calls for: one page, one button. -->
@@ -24,7 +24,7 @@
                   min="0"
                   inputmode="numeric"
                   enterkeyhint="next"
-                  [attr.aria-label]="'Score of ' + p.name"
+                  [attr.aria-label]="p.name + 'の得点'"
                   [value]="scores()[p.index] ?? ''"
                   (input)="setScore(p.index, $any($event.target).value)"
                   (keydown.enter)="next($event)"
@@ -39,7 +39,7 @@
         <section class="tie" aria-live="polite">
           <h2 class="heading">{{ t('UI/TieBreak/ViewArea/Title', 'Tie Breaker') }}</h2>
           <p class="question">
-            {{ names(tied()) }} are tied for first. Who completed their Masterwork?
+            {{ names(tied()) }}が1位で並んでいる。傑作を完成させたのは誰か？
           </p>
           <div class="toggles">
             @for (p of tied(); track p.index) {
@@ -56,7 +56,7 @@
           </div>
 
           @if (needsUpgrades()) {
-            <p class="question">Still tied – how many Estate Upgrades does each have?</p>
+            <p class="question">まだ同点――それぞれ屋敷の増築をいくつ持っているか？</p>
             <table>
               <tbody>
                 @for (p of contenders(); track p.index) {
@@ -68,7 +68,7 @@
                         min="0"
                         inputmode="numeric"
                         enterkeyhint="next"
-                        [attr.aria-label]="'Estate Upgrades of ' + p.name"
+                        [attr.aria-label]="p.name + 'の屋敷の増築'"
                         [value]="upgrades()[p.index] ?? ''"
                         (input)="setUpgrades(p.index, $any($event.target).value)"
                         (keydown.enter)="next($event)"
@@ -83,7 +83,7 @@
       }
     </div>
     <button type="button" class="btn" [disabled]="!ready()" (click)="phase.set('ranking')">
-      Show ranking
+      順位を見る
     </button>
   } @else {
     <h1 class="heading">{{ t('UI/RankingPage/ViewArea/Title', 'Rankings') }}</h1>
@@ -99,21 +99,21 @@
           </span>
           <span class="score">{{ scoreOf(p.index) }}</span>
           @if (isWinner(i) && library.ui('ranking/mfw-crown-icon'); as crown) {
-            <img class="crown" [src]="crown" alt="winner" />
+            <img class="crown" [src]="crown" alt="勝者" />
           }
         </li>
       }
     </ol>
     @if (result().familyWins) {
-      <p class="family">{{ family }} share the victory.</p>
+      <p class="family">{{ family }}が勝利を分かち合う。</p>
     }
     @if (game.error(); as error) {
       <p class="error" role="alert">
-        The ending could not be opened: {{ error }}
-        <a [href]="bugReport(error)" target="_blank" rel="noopener">Report this error ↗</a>
+        エンディングを開けなかった：{{ error }}
+        <a [href]="bugReport(error)" target="_blank" rel="noopener">このエラーを報告 ↗</a>
       </p>
     }
-    <button crAutofocus type="button" class="btn" (click)="finish()">To the ending</button>
-    <button type="button" class="back" (click)="phase.set('entry')">‹ Change scores</button>
+    <button crAutofocus type="button" class="btn" (click)="finish()">エンディングへ</button>
+    <button type="button" class="back" (click)="phase.set('entry')">‹ 得点を直す</button>
   }
 </section>

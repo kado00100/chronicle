@@ -1,0 +1,47 @@
+name: 日本語版を公開
+
+# main に変更が入るたびに、日本語版のアプリを作って GitHub Pages に公開する。
+# Actions タブの「Run workflow」から手で動かすこともできる。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: arduino/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      # 公開先は https://<アカウント名>.github.io/<リポジトリ名>/
+      - run: task frontend:build BASE_HREF="/${{ github.event.repository.name }}/" OUTPUT_DIR="$PWD/build/pages"
+        env:
+          CI: "true"
+      # GitHub Pages には SPA 用の振り分けがないので、404 ページでアプリを起動させる。
+      - run: cp build/pages/browser/index.html build/pages/browser/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages/browser
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,8 +1,8 @@
 <section class="paper sheet">
-  <h1 class="heading">Saved games</h1>
+  <h1 class="heading">保存したゲーム</h1>
 
   @if (loaded() && !items().length) {
-    <p class="empty">No saved games on this device.</p>
+    <p class="empty">この端末に保存したゲームはない。</p>
   }
   <ul class="games">
     @for (save of items(); track save.id) {
@@ -25,8 +25,8 @@
           type="button"
           class="delete"
           (click)="toDelete.set(save)"
-          [attr.aria-label]="'Delete the game of ' + save.village"
-          title="Delete"
+          [attr.aria-label]="save.village + 'のゲームを削除する'"
+          title="削除"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
@@ -36,7 +36,7 @@
     }
   </ul>
 
-  <a class="btn" routerLink="/">Back</a>
+  <a class="btn" routerLink="/">戻る</a>
 </section>
 
 <ng-template #about let-save>
@@ -46,7 +46,7 @@
     <cr-round-bar class="rounds" aria-hidden="true" [done]="save.roundsShown" />
   }
   <span class="standing" [class.sr-only]="save.underWay">{{ save.standing }}</span>
-  <small>Last played {{ save.lastPlayed }} · played for {{ save.played }}</small>
+  <small>最後に遊んだ日：{{ save.lastPlayed }} · プレイ時間：{{ save.played }}</small>
 </ng-template>
 
 @let deleting = toDelete();
@@ -54,12 +54,12 @@
   [open]="!!deleting"
   [dismissable]="true"
   (closed)="toDelete.set(undefined)"
-  label="Delete a saved game"
+  label="保存したゲームを削除する"
 >
-  <p class="question">Delete the game of {{ deleting?.village }}?</p>
-  <p class="consequence">It can’t be brought back.</p>
+  <p class="question">{{ deleting?.village }}のゲームを削除しますか？</p>
+  <p class="consequence">元には戻せません。</p>
   <div class="row">
-    <button crAutofocus type="button" class="btn" (click)="toDelete.set(undefined)">Cancel</button>
-    <button type="button" class="btn danger" (click)="remove()">Delete</button>
+    <button crAutofocus type="button" class="btn" (click)="toDelete.set(undefined)">やめる</button>
+    <button type="button" class="btn danger" (click)="remove()">削除する</button>
   </div>
 </cr-modal>

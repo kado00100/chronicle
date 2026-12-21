@@ -6,7 +6,7 @@
           {{ text('UI/Help/Viewarea/EndOfRound/DetailsPanel/title', 'End of Round') }}
         </h2>
         @if (marker(); as src) {
-          <img class="marker" [src]="src" [alt]="'Round ' + r.round + ' of ' + rounds" />
+          <img class="marker" [src]="src" [alt]="'ラウンド ' + r.round + '／' + rounds" />
         }
         @if (roundSteps(); as s) {
           <p class="ended"><cr-rich-text [text]="s.ended" /></p>
@@ -18,7 +18,7 @@
         }
         <div class="actions">
           <button crAutofocus type="button" class="btn confirm" (click)="continue()">
-            {{ lastRound() ? 'Done' : 'Next round' }}
+            {{ lastRound() ? '終了' : '次のラウンドへ' }}
           </button>
         </div>
       </cr-modal>
@@ -35,22 +35,22 @@
       <div class="actions">
         <!-- A special setup continues with a passage of its own; the others close. -->
         @if (screen().link !== undefined) {
-          <button crAutofocus type="button" class="btn confirm" (click)="continue()">Done</button>
+          <button crAutofocus type="button" class="btn confirm" (click)="continue()">完了</button>
         } @else {
           <button crAutofocus type="button" class="btn confirm" (click)="dismissed.set(true)">
-            Done
+            完了
           </button>
         }
       </div>
     </cr-modal>
   }
   @case ('specialEvent') {
-    <cr-modal [open]="!dismissed()" label="Special event">
+    <cr-modal [open]="!dismissed()" label="特別なイベント">
       <div class="special">
         @if (library.ui('popup-panels/special-event-assets/special-event-text'); as src) {
-          <img class="special-title" [src]="src" alt="Special event" />
+          <img class="special-title" [src]="src" alt="特別なイベント" />
         } @else {
-          <h2 class="heading title">Special Event</h2>
+          <h2 class="heading title">特別なイベント</h2>
         }
       </div>
       <div class="actions">
@@ -61,17 +61,17 @@
     </cr-modal>
   }
   @case ('bidding') {
-    <cr-modal [label]="voting() ? 'Secret vote' : 'Secret bid'">
-      <h2 class="heading title">{{ voting() ? 'Secret Vote' : 'Secret Bid' }}</h2>
+    <cr-modal [label]="voting() ? '秘密投票' : '秘密入札'">
+      <h2 class="heading title">{{ voting() ? '秘密投票' : '秘密入札' }}</h2>
       <!-- One height for all phases: the frame doesn't jump as the countdown runs. -->
       <div class="phases">
         @switch (phase()) {
           @case ('ready') {
             @if (voting()) {
               <p>
-                Everyone secretly decides how to vote. Start the countdown when you are all ready.
+                全員がこっそり投票先を決める。全員の準備ができたらカウントダウンを始める。
               </p>
-              <p>When you see the word 'REVEAL', simultaneously show everyone your vote.</p>
+              <p>画面に「公開」の文字が出たら、全員で同時に投票を見せ合う。</p>
             } @else {
               <p>{{ text('UI/BidingSystem/ViewArea/Prompt/details1') }}</p>
               <p>{{ text('UI/BidingSystem/ViewArea/Prompt/details2') }}</p>
@@ -80,7 +80,7 @@
               <button crAutofocus type="button" class="btn confirm" (click)="startCountdown()">
                 {{
                   voting()
-                    ? 'Start Voting'
+                    ? '投票開始'
                     : text('UI/BidingSystem/ViewArea/Prompt/start/Text (TMP)', 'Start Bidding')
                 }}
               </button>

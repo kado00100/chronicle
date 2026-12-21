@@ -23,7 +23,7 @@
     }
 
     @case ('players') {
-      <h1 class="heading">Players</h1>
+      <h1 class="heading">プレイヤー</h1>
       <p>
         {{
           t(
@@ -130,8 +130,7 @@
     @case ('scenario') {
       <h1 class="heading">{{ t('UI/Scenarios/Viewarea/BG/Title', 'Scenario') }}</h1>
       <p>
-        {{ t('@ViewScenarios.chooseText', 'Choose a Scenario for') }} {{ players() }}
-        {{ t('@ViewScenarios.playerText', 'players:') }}
+        シナリオを選ぶ（{{ players() }}人用）：
       </p>
       <div class="scenarios">
         @for (s of scenarioCards; track s.id) {
@@ -140,7 +139,7 @@
               <img [src]="src" alt="" />
             }
             <strong>{{ t(s.titleKey, s.title) }}</strong>
-            <span>{{ s.available ? t(s.detailsKey) : 'Coming later' }}</span>
+            <span>{{ s.available ? t(s.detailsKey) : '準備中' }}</span>
           </button>
         }
       </div>
@@ -148,6 +147,6 @@
   }
 
   @if (step() !== 'voice') {
-    <button type="button" class="back" (click)="back()">‹ Back</button>
+    <button type="button" class="back" (click)="back()">‹ 戻る</button>
   }
 </section>

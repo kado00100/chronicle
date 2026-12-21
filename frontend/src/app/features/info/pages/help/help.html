@@ -1,5 +1,5 @@
 <section class="paper sheet">
-  <h1 class="heading">Help</h1>
+  <h1 class="heading">ヘルプ</h1>
   @if (installNote()) {
     <aside class="install-note">
       <ng-container *ngTemplateOutlet="installState" />
@@ -18,10 +18,9 @@
             <ng-container *ngTemplateOutlet="picture; context: { $implicit: 'app' }" />
           </div>
           <div>
-            <h2>Installing</h2>
+            <h2>インストール</h2>
             <p>
-              Installed, Chronicle opens full screen, works offline and keeps your games safe
-              (Safari clears a website’s data after about a week without a visit).
+              インストールすると、Chronicle は全画面で開き、オフラインでも動き、ゲームを安全に保存できる（Safari は、1週間ほど訪れないとウェブサイトのデータを消してしまう）。
             </p>
             @if (!installNote()) {
               <ng-container *ngTemplateOutlet="installState" />
@@ -36,23 +35,21 @@
       }
     }
   </div>
-  <button type="button" class="btn" (click)="back()">Back</button>
+  <button type="button" class="btn" (click)="back()">戻る</button>
 </section>
 
 <!-- Whether this device can install Chronicle, and the way to do it. -->
 <ng-template #installState>
   @if (install.installed()) {
-    <p class="state">✓ Chronicle is installed on this device.</p>
+    <p class="state">✓ この端末に Chronicle はインストール済み。</p>
   } @else if (install.canPrompt()) {
     <p class="state">
-      Install Chronicle on this device: it opens full screen, works offline and keeps your games
-      safe.
+      この端末に Chronicle をインストールする：全画面で開き、オフラインでも動き、ゲームを安全に保存できる。
     </p>
-    <button type="button" class="btn confirm" (click)="install.prompt()">Install</button>
+    <button type="button" class="btn confirm" (click)="install.prompt()">インストール</button>
   } @else if (install.apple) {
     <p class="state">
-      To install Chronicle on this device, tap Share, then <em>Add to Home Screen</em> – before your
-      first game: the installed app keeps its own saves.
+      この端末に Chronicle をインストールするには、共有を押してから<em>「ホーム画面に追加」</em>を押す。最初のゲームの前に行うこと：インストールしたアプリは独自に保存データを持つ。
     </p>
   }
 </ng-template>
@@ -85,8 +82,8 @@
     @case ('panel') {
       <!-- An action panel as on a location page (the storybook's own look, see StoryOutput). -->
       <span class="sample-panel" aria-hidden="true">
-        <strong>An action</strong>
-        <span>Tap the panel once you have taken it.</span>
+        <strong>アクション</strong>
+        <span>行ったらパネルを押す。</span>
         <span class="go">›</span>
       </span>
     }
@@ -95,7 +92,7 @@
     }
     @case ('versions') {
       <span class="versions" aria-hidden="true">
-        <span>Original</span><span>Easy</span><span>Short</span>
+        <span>通常</span><span>Easy</span><span>Short</span>
       </span>
     }
     @case ('hand') {

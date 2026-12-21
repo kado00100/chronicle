@@ -48,23 +48,23 @@ export class Setup {
     const word =
       this.library.list('@ViewPlayerIntro.LanguageWiseNumberWord')[this.players() - 2] ??
       String(this.players());
-    return `${this.t('@ViewPlayerIntro.introPanelText1')} ${word} ${this.t('@ViewPlayerIntro.introPanelText2')}`;
+    return `${this.t('@ViewPlayerIntro.introPanelText1')}${word}${this.t('@ViewPlayerIntro.introPanelText2')}`;
   });
   protected readonly namePrompt = computed(() =>
     this.t(
       'UI/PlayerSelection/ViewArea/DescriptionText',
       'Player A - Please enter your given name:',
-    ).replace('Player A', `Player ${LETTERS[this.current()]}`),
+    ).replace(/Player A|プレイヤーA/, `プレイヤー${LETTERS[this.current()]}`),
   );
   protected readonly passTo = computed(() =>
     this.t(
       'UI/PlayerSelection/ViewArea/Tooltip/ToolTipText',
       'Carefully pass the storybook to Player A',
-    ).replace('Player A', `Player ${LETTERS[this.current()]}`),
+    ).replace(/Player A|プレイヤーA/, `プレイヤー${LETTERS[this.current()]}`),
   );
   protected readonly villageIntro = computed(
     () =>
-      `${this.t('@ViewVillageIntro.villageIntro1', 'Of course')}, **${this.village()}** ${this.t('@ViewVillageIntro.villageIntro2')}`,
+      `${this.t('@ViewVillageIntro.villageIntro1', 'Of course')}**${this.village()}**${this.t('@ViewVillageIntro.villageIntro2')}`,
   );
 
   private readonly nameModel = signal({ name: '' });

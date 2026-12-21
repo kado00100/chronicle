@@ -6,7 +6,7 @@
 
 <div class="choices">
   <label class="field">
-    Language
+    言語
     <select (change)="setLanguage($any($event.target).value)">
       @for (l of languages; track l.code) {
         <option [value]="l.code" [selected]="settings.language() === l.code">
@@ -16,7 +16,7 @@
     </select>
   </label>
   <label class="field">
-    Version
+    版
     <select (change)="settings.readingMode.set($any($event.target).value)">
       @for (v of versions(); track v.mode) {
         <option [value]="v.mode" [selected]="settings.readingMode() === v.mode">
@@ -25,12 +25,11 @@
       }
     </select>
     <small class="hint"
-      >Easy and Short change only the story, never the rules. Pages without them yet show the
-      original.</small
+      >「Easy」「Short」は英語版だけの簡易版で、物語だけが変わり、ルールは変わらない。</small
     >
   </label>
   <label class="field">
-    Narrator
+    ナレーター
     <select (change)="settings.voice.set($any($event.target).value)">
       @for (v of library.voices(); track v.value) {
         <option [value]="v.value" [selected]="settings.voice() === v.value">
@@ -38,12 +37,12 @@
         </option>
       }
     </select>
-    <small class="hint">The original recordings only read the original English text.</small>
+    <small class="hint">ナレーションは英語のまま（オリジナルの録音は英語の本文を読む）。</small>
   </label>
 </div>
 
 <fieldset class="voice">
-  <legend>Paper</legend>
+  <legend>紙の色</legend>
   @for (th of themes; track th.value) {
     <label>
       <input

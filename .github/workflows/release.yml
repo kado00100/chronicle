@@ -3,9 +3,8 @@ name: Release
 # release-please keeps a release PR up to date; merging it creates the tag and GitHub release.
 # A new release is then published as a container image on ghcr.io and on GitHub Pages.
 # Run the workflow by hand to publish the current main again (e.g. after the first setup).
+# 日本語版のフォークでは自動では動かさない（手で動かすときだけ）。
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

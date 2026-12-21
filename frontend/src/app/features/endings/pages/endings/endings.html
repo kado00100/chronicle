@@ -12,7 +12,7 @@
             [attr.aria-pressed]="scenario() === s.id"
             (click)="scenario.set(s.id)"
           >
-            {{ s.title }}
+            {{ s.titleJa }}
           </button>
         }
       </div>
@@ -21,8 +21,7 @@
 
     @if (tab() === 'endings') {
       <p class="count">
-        {{ unlockedCount() }}
-        {{ t('@ViewShareEnding.endingScenarioText', 'out of 8 endings for this scenario.') }}
+        このシナリオのエンディング8つのうち、{{ unlockedCount() }}つに到達した。
       </p>
       <ol class="slots">
         @for (e of endings(); track e.passage) {
@@ -41,12 +40,12 @@
         @for (a of achievements(); track a.text) {
           <li [class.locked]="!a.done">
             <strong>{{ a.text }}</strong>
-            <small>{{ a.done ? 'Unlocked' : 'Locked' }}</small>
+            <small>{{ a.done ? '達成' : '未達成' }}</small>
           </li>
         }
       </ul>
     }
   </div>
 
-  <a class="btn" routerLink="/">Back</a>
+  <a class="btn" routerLink="/">戻る</a>
 </section>

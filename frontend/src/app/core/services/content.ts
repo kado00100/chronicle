@@ -8,9 +8,9 @@ export interface ScenarioContent {
 }
 
 export const SCENARIOS = [
-  { id: 'cost-of-disease', title: 'The Cost of Disease' },
-  { id: 'fear-of-the-unknown', title: 'Fear of the Unknown' },
-  { id: 'a-time-of-war', title: 'A Time of War' },
+  { id: 'cost-of-disease', title: 'The Cost of Disease', titleJa: '病の代償' },
+  { id: 'fear-of-the-unknown', title: 'Fear of the Unknown', titleJa: '未知なるものへの恐怖' },
+  { id: 'a-time-of-war', title: 'A Time of War', titleJa: '戦乱の時代' },
 ] as const;
 export type ScenarioId = (typeof SCENARIOS)[number]['id'];
 
@@ -24,12 +24,23 @@ async function json<T>(url: string, signal?: AbortSignal): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function loadContent(id: ScenarioId, signal?: AbortSignal): Promise<ScenarioContent> {
+/**
+ * Loads a scenario. With a language other than English its `strings.<lang>.json` is laid over
+ * the English table, so a key that is not translated yet still shows the English text.
+ */
+export async function loadContent(
+  id: ScenarioId,
+  signal?: AbortSignal,
+  language = 'en',
+): Promise<ScenarioContent> {
   const base = `content/${id}`;
-  const [scenario, strings, extras] = await Promise.all([
+  const [scenario, strings, extras, translated] = await Promise.all([
     json<Scenario>(`${base}/scenario.json`, signal),
     json<StringTable>(`${base}/strings.en.json`, signal),
     json<ScenarioExtras>(`${base}/extras.json`, signal),
+    language === 'en'
+      ? Promise.resolve({} as StringTable)
+      : json<StringTable>(`${base}/strings.${language}.json`, signal).catch(() => ({}) as StringTable),
   ]);
-  return { scenario, strings, extras };
+  return { scenario, strings: { ...strings, ...translated }, extras };
 }

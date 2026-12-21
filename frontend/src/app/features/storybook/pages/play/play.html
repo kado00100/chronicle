@@ -1,14 +1,14 @@
 @if (game.view(); as view) {
   @if (handover(); as notice) {
     <!-- A dialog, so it queues ahead of the page's own pop-ups instead of under them. -->
-    <cr-modal [fullscreen]="true" label="Pass the storybook">
+    <cr-modal [fullscreen]="true" label="物語帳を渡す">
       <div class="handover">
         <div class="hand" aria-hidden="true"></div>
         @for (line of notice; track $index) {
           <p><cr-rich-text [text]="game.text(line.key)" [args]="line.args" /></p>
         }
         <button crAutofocus type="button" class="btn confirm" (click)="showPage()">
-          Ready – show the page
+          準備できた――ページを見る
         </button>
       </div>
     </cr-modal>
@@ -16,7 +16,7 @@
   <header class="bar">
     <!-- Two buttons on each side keep the title centred. -->
     <div class="start">
-      <button type="button" class="icon-btn" (click)="logOpen.set(true)" aria-label="Log book">
+      <button type="button" class="icon-btn" (click)="logOpen.set(true)" aria-label="記録帳">
         @if (library.ui('general/book-icon-1'); as src) {
           <img [src]="src" alt="" />
         } @else {
@@ -27,9 +27,9 @@
         type="button"
         class="icon-btn"
         (click)="settings.muted.set(!settings.muted())"
-        [attr.aria-label]="settings.muted() ? 'Turn sound on' : 'Mute all sound'"
+        [attr.aria-label]="settings.muted() ? '音を出す' : 'すべての音を消す'"
         [attr.aria-pressed]="settings.muted()"
-        [title]="settings.muted() ? 'Turn sound on' : 'Mute all sound'"
+        [title]="settings.muted() ? '音を出す' : 'すべての音を消す'"
       >
         <span class="speaker" [class.off]="settings.muted()" aria-hidden="true"></span>
       </button>
@@ -40,7 +40,7 @@
           <cr-rich-text [text]="game.title()" />
         }
       </h1>
-      <p class="clock" [attr.aria-label]="'Play time ' + playTime()">⏱ {{ playTime() }}</p>
+      <p class="clock" [attr.aria-label]="'プレイ時間 ' + playTime()">⏱ {{ playTime() }}</p>
     </div>
     <div class="end">
       @if (game.canUndo()) {
@@ -48,13 +48,13 @@
           type="button"
           class="icon-btn"
           (click)="confirmUndo.set(true)"
-          aria-label="Undo last choice"
-          title="Undo last choice"
+          aria-label="直前の選択を取り消す"
+          title="直前の選択を取り消す"
         >
           ↶
         </button>
       }
-      <button type="button" class="icon-btn" (click)="pauseOpen.set(true)" aria-label="Menu">
+      <button type="button" class="icon-btn" (click)="pauseOpen.set(true)" aria-label="メニュー">
         ☰
       </button>
     </div>
@@ -92,15 +92,13 @@
       <footer class="ending">
         @if (game.newEnding(); as passage) {
           <p class="unlocked">
-            {{ library.text('@ViewShareEnding.unlockedText', 'You have unlocked') }}
-            <strong>{{ endingTitle(passage) }}</strong>
-            {{ library.text('@ViewShareEnding.EndingText', 'ending.') }}
+            エンディング「<strong>{{ endingTitle(passage) }}</strong>」を解放した。
           </p>
         }
-        <p class="played">Played in {{ playTime() }}</p>
+        <p class="played">プレイ時間：{{ playTime() }}</p>
         <div class="row">
-          <a class="btn" routerLink="/endings">Endings</a>
-          <button type="button" class="btn" (click)="toTitle()">Main menu</button>
+          <a class="btn" routerLink="/endings">エンディング</a>
+          <button type="button" class="btn" (click)="toTitle()">メインメニュー</button>
         </div>
       </footer>
     }
@@ -108,12 +106,12 @@
     @if (game.error(); as error) {
       <p class="error" role="alert">
         {{ error }}
-        <a [href]="bugReport(error)" target="_blank" rel="noopener">Report this error ↗</a>
+        <a [href]="bugReport(error)" target="_blank" rel="noopener">このエラーを報告 ↗</a>
       </p>
     }
   </article>
 
-  <cr-modal [open]="logOpen()" [dismissable]="true" (closed)="logOpen.set(false)" label="Log book">
+  <cr-modal [open]="logOpen()" [dismissable]="true" (closed)="logOpen.set(false)" label="記録帳">
     <cr-log-book (done)="logOpen.set(false)" />
   </cr-modal>
 
@@ -122,16 +120,16 @@
     [open]="confirmUndo()"
     [dismissable]="true"
     (closed)="confirmUndo.set(false)"
-    label="Undo last choice"
+    label="直前の選択を取り消す"
   >
     <div class="undo">
-      <h2 class="heading">Undo last choice?</h2>
-      <p>This shows the previous page again. Make sure it isn't another player's secret.</p>
+      <h2 class="heading">直前の選択を取り消しますか？</h2>
+      <p>前のページがもう一度表示されます。他のプレイヤーの秘密のページでないか確かめてください。</p>
       <div class="row">
         <button crAutofocus type="button" class="btn" (click)="confirmUndo.set(false)">
-          Cancel
+          やめる
         </button>
-        <button type="button" class="btn confirm" (click)="undo()">Undo</button>
+        <button type="button" class="btn confirm" (click)="undo()">取り消す</button>
       </div>
     </div>
   </cr-modal>
@@ -140,7 +138,7 @@
     [open]="pauseOpen()"
     [dismissable]="true"
     (closed)="pauseOpen.set(false)"
-    label="Paused"
+    label="一時停止"
   >
     <h2 class="heading paused">
       {{
@@ -150,32 +148,32 @@
         )
       }}
     </h2>
-    <p class="paused-time">Play time {{ playTime() }}</p>
-    <cr-settings-panel [showHeading]="false" doneLabel="Resume" (done)="pauseOpen.set(false)">
-      <button actions type="button" class="btn minor" (click)="toHelp()">Help</button>
-      <button actions type="button" class="btn minor" (click)="toTitle()">Main menu</button>
+    <p class="paused-time">プレイ時間 {{ playTime() }}</p>
+    <cr-settings-panel [showHeading]="false" doneLabel="再開" (done)="pauseOpen.set(false)">
+      <button actions type="button" class="btn minor" (click)="toHelp()">ヘルプ</button>
+      <button actions type="button" class="btn minor" (click)="toTitle()">メインメニュー</button>
     </cr-settings-panel>
     <p class="report">
-      Something wrong on this page?
-      <a [href]="bugReport()" target="_blank" rel="noopener">Report a bug ↗</a>
+      このページに問題がありますか？
+      <a [href]="bugReport()" target="_blank" rel="noopener">不具合を報告 ↗</a>
     </p>
   </cr-modal>
 } @else if (game.error(); as error) {
   <section class="paper empty">
-    <p class="error" role="alert">The storybook could not be opened: {{ error }}</p>
-    <a class="btn" routerLink="/">Main menu</a>
-    <a [href]="bugReport(error)" target="_blank" rel="noopener">Report this error ↗</a>
+    <p class="error" role="alert">物語帳を開けなかった：{{ error }}</p>
+    <a class="btn" routerLink="/">メインメニュー</a>
+    <a [href]="bugReport(error)" target="_blank" rel="noopener">このエラーを報告 ↗</a>
   </section>
 } @else if (resuming()) {
-  <p class="loading">Opening the storybook…</p>
+  <p class="loading">物語帳を開いています……</p>
 } @else if (notResumed(); as reason) {
   <section class="paper empty">
-    <p role="alert">Your saved game can’t be continued. {{ reason }}</p>
-    <a class="btn" routerLink="/">Back to the title</a>
+    <p role="alert">保存したゲームを続けられません。{{ reason }}</p>
+    <a class="btn" routerLink="/">タイトルに戻る</a>
   </section>
 } @else {
   <section class="paper empty">
-    <p>No game in progress.</p>
-    <a class="btn" routerLink="/">Back to the title</a>
+    <p>進行中のゲームはない。</p>
+    <a class="btn" routerLink="/">タイトルに戻る</a>
   </section>
 }

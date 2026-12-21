@@ -13,6 +13,11 @@ export const LANGUAGES: { code: string; name: string; versions: Record<ReadingMo
     name: 'English',
     versions: { full: 'Original', easy: 'Easy (beta)', short: 'Short (beta)' },
   },
+  {
+    code: 'ja',
+    name: '日本語',
+    versions: { full: '通常', easy: '通常', short: '通常' },
+  },
 ];
 
 /** Light or dark paper; `auto` follows the system. */
@@ -32,7 +37,7 @@ interface Stored {
 
 const KEY = 'chronicle.settings';
 const DEFAULTS: Stored = {
-  language: 'en',
+  language: 'ja',
   voice: 'female',
   music: 0.5,
   effects: 0.8,

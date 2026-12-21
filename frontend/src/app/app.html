@@ -6,26 +6,26 @@
 @if (errors.last(); as error) {
   <aside class="update" role="alert">
     <span>
-      Something went wrong in Chronicle –
-      <a [href]="bugReport(error)" target="_blank" rel="noopener">report it ↗</a>.
+      Chronicleで問題が起きました――
+      <a [href]="bugReport(error)" target="_blank" rel="noopener">報告する ↗</a>。
     </span>
-    <button type="button" class="later" (click)="errors.last.set(undefined)">Close</button>
+    <button type="button" class="later" (click)="errors.last.set(undefined)">閉じる</button>
   </aside>
 } @else if (update.ready()) {
   <aside class="update" role="status">
     <span>
-      A new version of Chronicle is ready –
-      <a routerLink="/whats-new">see what's new</a>.
+      Chronicleの新しい版を使えます――
+      <a routerLink="/whats-new">更新内容を見る</a>.
     </span>
-    <button type="button" class="btn confirm" (click)="update.reload()">Reload</button>
-    <button type="button" class="later" (click)="update.ready.set(false)">Later</button>
+    <button type="button" class="btn confirm" (click)="update.reload()">再読み込み</button>
+    <button type="button" class="later" (click)="update.ready.set(false)">あとで</button>
   </aside>
 }
 @if (showFooter()) {
   <footer>
-    Unofficial fan project · Story, art and music © Renegade Game Studios ·
-    <a routerLink="/whats-new">Chronicle {{ version }} – what's new</a> ·
-    <a routerLink="/about">About &amp; credits</a> ·
-    <a [href]="bugReport()" target="_blank" rel="noopener">Report a bug ↗</a>
+    非公式ファンプロジェクト · 物語・アート・音楽 © Renegade Game Studios · 日本語訳は個人用 ·
+    <a routerLink="/whats-new">Chronicle {{ version }} – 更新内容</a> ·
+    <a routerLink="/about">このアプリについて・クレジット</a> ·
+    <a [href]="bugReport()" target="_blank" rel="noopener">不具合を報告 ↗</a>
   </footer>
 }

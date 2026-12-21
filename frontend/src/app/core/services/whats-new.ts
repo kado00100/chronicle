@@ -10,8 +10,8 @@ export interface Release {
 
 /** release-please's section names, as players read them. */
 const SECTION_TITLES: Record<string, string> = {
-  Features: 'New',
-  'Bug Fixes': 'Fixed',
+  Features: '新機能',
+  'Bug Fixes': '修正',
 };
 
 /**

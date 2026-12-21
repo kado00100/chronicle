@@ -12,9 +12,9 @@
     type="button"
     class="sound"
     (click)="settings.muted.set(!settings.muted())"
-    [attr.aria-label]="settings.muted() ? 'Turn sound on' : 'Mute all sound'"
+    [attr.aria-label]="settings.muted() ? '音を出す' : 'すべての音を消す'"
     [attr.aria-pressed]="settings.muted()"
-    [title]="settings.muted() ? 'Turn sound on' : 'Mute all sound'"
+    [title]="settings.muted() ? '音を出す' : 'すべての音を消す'"
   >
     <span class="speaker" [class.off]="settings.muted()" aria-hidden="true"></span>
   </button>

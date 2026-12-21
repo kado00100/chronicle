@@ -13,7 +13,7 @@ import { AudioPlayer } from '../../../../core/services/audio';
 import { SCENARIOS } from '../../../../core/services/content';
 import { Game, NOT_RESUMED } from '../../../../core/services/game';
 import { SavedGames } from '../../../../core/services/saved-games';
-import { generationNumeral, ROUNDS, roundPosition } from '../../../../core/utils/rounds';
+import { ROUNDS, roundPosition } from '../../../../core/utils/rounds';
 import type { SaveSummary } from '../../../../core/utils/save-migration';
 import { Autofocus } from '../../../../shared/directives/autofocus/autofocus';
 import { Modal } from '../../../../shared/components/modal/modal';
@@ -24,12 +24,12 @@ const lastPlayed = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 
 /** Where a saved game stands, without giving the story away. */
 function standing(save: SaveSummary): string {
-  if (save.status === 'changed') return `Can’t be continued: ${NOT_RESUMED.changed.toLowerCase()}`;
+  if (save.status === 'changed') return `続けられない：${NOT_RESUMED.changed}`;
   if (save.status === 'newer') return NOT_RESUMED.newer;
-  if (save.finished) return 'Finished';
-  if (save.roundsDone >= ROUNDS) return 'Final scoring';
+  if (save.finished) return '終了';
+  if (save.roundsDone >= ROUNDS) return '最終得点計算';
   const { generation, round } = roundPosition(save.roundsDone + 1);
-  return `Generation ${generationNumeral(generation)}, round ${round}`;
+  return `第${'一二三'[generation - 1] ?? generation}世代 ラウンド${round}`;
 }
 
 /** The games saved on this device: tap one to continue it, or delete it. */
@@ -52,7 +52,7 @@ export class SavedGamesPage {
   protected readonly items = computed(() =>
     (this.saves.value() ?? []).map((save) => ({
       ...save,
-      title: SCENARIOS.find((s) => s.id === save.scenario)?.title ?? save.scenario,
+      title: SCENARIOS.find((s) => s.id === save.scenario)?.titleJa ?? save.scenario,
       standing: standing(save),
       /** Under way: the round bar says where it stands, so the text is for screen readers. */
       underWay: save.status === 'ok' && !save.finished && save.roundsDone < ROUNDS,

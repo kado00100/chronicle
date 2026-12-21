@@ -1,18 +1,17 @@
 <section class="paper sheet">
-  <h1 class="heading">What's new</h1>
-  <p class="current">You are using Chronicle {{ notes.version }}.</p>
+  <h1 class="heading">更新内容</h1>
+  <p class="current">使っている Chronicle は {{ notes.version }}。（更新内容は英語のまま）</p>
 
   @if (upcoming.value()?.length) {
     <section class="upcoming" aria-labelledby="upcoming-title">
-      <h2 id="upcoming-title" class="heading">On its way</h2>
+      <h2 id="upcoming-title" class="heading">準備中の更新</h2>
       <p>
-        Published, but not on this device yet. Your game is saved after every step, so updating
-        loses nothing.
+        公開済みだが、この端末にはまだ入っていない。ゲームは1歩ごとに保存されるので、更新しても何も失わない。
       </p>
       @if (update.ready() || !update.controlled) {
-        <button type="button" class="btn confirm" (click)="update.reload()">Update now</button>
+        <button type="button" class="btn confirm" (click)="update.reload()">今すぐ更新</button>
       } @else {
-        <p class="status">Downloading the new version…</p>
+        <p class="status">新しい版をダウンロードしています……</p>
       }
       @for (r of upcoming.value(); track r.version) {
         <ng-container *ngTemplateOutlet="release; context: { $implicit: r, badge: '' }" />
@@ -24,27 +23,27 @@
     <ng-container
       *ngTemplateOutlet="
         release;
-        context: { $implicit: r, badge: isNew(r.version) ? 'New for you' : '' }
+        context: { $implicit: r, badge: isNew(r.version) ? '新着' : '' }
       "
     />
   } @empty {
     @if (notes.loading()) {
-      <p class="status">Opening the notes…</p>
+      <p class="status">更新内容を開いています……</p>
     } @else {
       <p class="status">
-        The notes could not be loaded.
-        <a [href]="releases" target="_blank" rel="noopener">Read them on GitHub ↗</a>
+        更新内容を読み込めなかった。
+        <a [href]="releases" target="_blank" rel="noopener">GitHub で読む ↗</a>
       </p>
     }
   }
 
   <p class="links">
-    <a [href]="releases" target="_blank" rel="noopener">All releases on GitHub ↗</a> ·
-    <a [href]="bugReport" target="_blank" rel="noopener">Report a bug ↗</a> ·
-    <a routerLink="/about">About &amp; credits</a>
+    <a [href]="releases" target="_blank" rel="noopener">GitHub のすべてのリリース ↗</a> ·
+    <a [href]="bugReport" target="_blank" rel="noopener">不具合を報告 ↗</a> ·
+    <a routerLink="/about">このアプリについて・クレジット</a>
   </p>
 
-  <a class="btn" routerLink="/">Back</a>
+  <a class="btn" routerLink="/">戻る</a>
 </section>
 
 <ng-template #release let-r let-badge="badge">

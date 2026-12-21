@@ -77,8 +77,8 @@ export class Score {
   protected readonly game = inject(Game);
   private readonly router = inject(Router);
 
-  protected readonly family = FAMILY;
-  protected readonly ordinals = ['1st', '2nd', '3rd', '4th', '5th'];
+  protected readonly family = '一族';
+  protected readonly ordinals = ['1位', '2位', '3位', '4位', '5位'];
   /** Scores and tie-breakers on one page, then the ranking. */
   protected readonly phase = signal<Phase>('entry');
   protected readonly scores = signal<Record<number, number>>({});
@@ -146,7 +146,7 @@ export class Score {
   protected names(players: { name: string }[]): string {
     const names = players.map((p) => p.name);
     return names.length > 1
-      ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+      ? `${names.slice(0, -1).join('、')}と${names.at(-1)}`
       : names.join('');
   }
 
@@ -200,8 +200,8 @@ export class Score {
   protected tieNote(i: number): string | undefined {
     const points = this.bonus()[i];
     if (points === undefined) return undefined;
-    if (this.contenders().length === 1) return 'Completed Masterwork';
-    return `${points} Estate Upgrade${points === 1 ? '' : 's'}`;
+    if (this.contenders().length === 1) return '傑作を完成';
+    return `屋敷の増築${points}つ`;
   }
 
   protected isWinner(i: number): boolean {

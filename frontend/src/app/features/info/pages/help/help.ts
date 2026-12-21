@@ -33,87 +33,87 @@ const ORIGINAL = {
 /** Chronicle's own topics: what the original's help can't know about. Written for this app. */
 const PLAYING: Topic[] = [
   {
-    title: 'Passing the storybook',
-    text: 'When a page is for one player only, a screen asks you to hand the device over first. Only that player taps “Ready – show the page”.',
+    title: '物語帳を渡す',
+    text: '1人のプレイヤーだけが見るページでは、まず端末を渡すよう画面が求める。そのプレイヤーだけが「準備できた――ページを見る」を押す。',
     picture: 'hand',
   },
   {
-    title: 'Log book',
-    text: 'Lists what has happened so far, page by page.',
+    title: '記録帳',
+    text: 'これまでに起きたことを、ページごとに一覧にする。',
     picture: 'book',
   },
   {
-    title: 'Undo',
-    text: 'Takes back the last choice. It asks first: the page before may be another player’s secret.',
+    title: '取り消し',
+    text: '直前の選択を取り消す。前のページが他のプレイヤーの秘密かもしれないので、先に確認する。',
     picture: 'undo',
   },
   {
-    title: 'Final scoring',
-    text: 'At the end, enter everyone’s score. When the leaders tie, Chronicle asks the tie-breakers right below and names the one that decided.',
+    title: '最終得点計算',
+    text: '最後に全員の得点を入力する。1位が同点のときは、すぐ下で同点の決着方法を尋ね、決め手になったものを表示する。',
     picture: 'crown',
   },
 ];
 
 const SAVES: Topic[] = [
   {
-    title: 'Saving',
-    text: 'The game saves after every step: close the app whenever you like and continue from the main menu.',
+    title: '保存',
+    text: 'ゲームは1歩ごとに保存される。いつでもアプリを閉じて、メインメニューから続けられる。',
   },
   {
-    title: 'Saved games',
-    text: 'Several games can be kept side by side – a new game never replaces one. Find them under Saved games on the main menu, where you can also delete one.',
+    title: '保存したゲーム',
+    text: '複数のゲームを並べて保存できる。新しいゲームが古いものを上書きすることはない。メインメニューの「保存したゲーム」にあり、そこで削除もできる。',
   },
   {
-    title: 'On this device',
-    text: 'Saves and settings stay in this browser on this device. Once loaded, Chronicle also works offline.',
+    title: 'この端末に保存',
+    text: '保存データと設定は、この端末のこのブラウザに残る。一度読み込めば、オフラインでも動く。',
   },
 ];
 
 const SETTINGS: Topic[] = [
   {
-    title: 'Menu',
-    text: 'During a game it pauses the game – the play time stops too – and holds the settings below, Help and the way to the main menu. On the main menu, the same settings are under Settings.',
+    title: 'メニュー',
+    text: 'ゲーム中に押すとゲームが一時停止し（プレイ時間も止まる）、下の設定、ヘルプ、メインメニューへの戻り方が表示される。メインメニューでは、同じ設定が「設定」にある。',
     picture: 'menu',
   },
   {
-    title: 'Sound',
-    text: 'Turns all sound off and on at once; the volumes stay as they are. Music, effects and voice-over each have their own volume in the settings.',
+    title: '音',
+    text: 'すべての音をまとめて消したり出したりする。音量はそのまま。音楽・効果音・ナレーションの音量は、それぞれ設定で変えられる。',
     picture: 'sound',
   },
   {
-    title: 'Version of the story',
-    text: '**Original** is the story as it was written. **Easy** tells it in plain English, for players whose first language isn’t English; **Short** tells it in about a third of the words. Both are in beta. They change only the story – instructions and rules stay word for word – and a page without its own Easy or Short text shows the original. Switch at any time, also during a game.',
+    title: '物語の版',
+    text: '日本語では**通常**の版だけを使う。**Easy**（やさしい英語）と**Short**（約3分の1の長さ）は英語の物語にだけある試験版。',
     picture: 'versions',
   },
   {
-    title: 'Narrator',
-    text: 'Some pages are read aloud. The original recordings read only the original text; the generated voices also read Easy and Short.',
+    title: 'ナレーター',
+    text: 'いくつかのページは読み上げられる。ナレーションは英語（オリジナルの録音は英語の原文を読む）。',
   },
   {
-    title: 'Language',
-    text: 'Chronicle is in English for now; more languages may follow.',
+    title: '言語',
+    text: '日本語と英語を切り替えられる。ゲーム中でも切り替えられる。',
   },
   {
-    title: 'Paper',
-    text: 'Light or dark paper; Automatic follows your device.',
+    title: '紙の色',
+    text: '明るい紙か暗い紙。「自動」は端末の設定に合わせる。',
   },
   {
-    title: 'Your device’s Back button',
-    text: 'It closes an open window. Windows that need an answer, such as a hand-over, stay.',
+    title: '端末の「戻る」ボタン',
+    text: '開いている窓を閉じる。端末を渡す画面など、答えが必要な窓は閉じない。',
   },
 ];
 
 /** Installing, step by step on each kind of device. */
 const INSTALL_STEPS = [
-  '**Android:** in the browser’s menu, choose *Install app* or *Add to home screen*.',
-  '**iPhone and iPad:** tap Share, then *Add to Home Screen* – before your first game: the installed app keeps its own saves, separate from Safari’s.',
-  '**Computer:** Chrome and Edge show an install button in the address bar; Safari on a Mac: File → *Add to Dock*.',
+  '**Android：**ブラウザのメニューで*「アプリをインストール」*か*「ホーム画面に追加」*を選ぶ。',
+  '**iPhone・iPad：**共有を押し、*「ホーム画面に追加」*を押す。最初のゲームの前に行うこと：インストールしたアプリは、Safari とは別に独自の保存データを持つ。',
+  '**パソコン：**Chrome と Edge ではアドレスバーにインストールのボタンが出る。Mac の Safari では、ファイル →*「Dockに追加」*。',
 ].join('\n');
 
 const TABS = [
-  { id: 'playing', label: 'Playing' },
-  { id: 'install', label: 'Install & saves' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'playing', label: '遊び方' },
+  { id: 'install', label: 'インストールと保存' },
+  { id: 'settings', label: '設定' },
 ];
 
 /**
@@ -145,12 +145,12 @@ export class Help {
     this.original(
       ORIGINAL.storyActions,
       'panel',
-      'In Chronicle, the actions of a location are panels: tap the whole panel when the game says so.',
+      'Chronicle では、場所のアクションはパネルになっている。ゲームの指示があったら、パネル全体を押す。',
     ),
     this.original(
       ORIGINAL.endOfRound,
       'rounds',
-      'In Chronicle, that link is the plate below a location’s actions. The bar at the top shows the round.',
+      'Chronicle では、そのリンクは場所のアクションの下にある札になっている。上のバーが現在のラウンドを示す。',
     ),
     ...PLAYING,
   ]);

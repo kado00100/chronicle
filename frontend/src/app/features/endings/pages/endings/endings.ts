@@ -50,7 +50,7 @@ export class Endings {
   protected readonly scenarios = SCENARIOS;
   protected readonly scenario = signal<ScenarioId>(this.game.scenarioId());
   protected readonly scenarioName = computed(
-    () => SCENARIOS.find((s) => s.id === this.scenario())?.title ?? '',
+    () => SCENARIOS.find((s) => s.id === this.scenario())?.titleJa ?? '',
   );
   private readonly unlocks = resource({
     params: () => this.scenario(),
@@ -98,9 +98,9 @@ export class Endings {
     const name = this.scenarioName();
     const total = this.endings().length;
     return [
-      { text: reachEnd || `Reach the end of ${name}.`, done: this.unlockedCount() > 0 },
+      { text: reachEnd || `「${name}」のエンディングに到達する。`, done: this.unlockedCount() > 0 },
       {
-        text: allEndings || `Complete all ${total} Endings in ${name}.`,
+        text: allEndings || `「${name}」のエンディング${total}つすべてに到達する。`,
         done: total > 0 && this.unlockedCount() === total,
       },
     ];

@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import {
   resolveText,
   PLAYER_NAME_VARIABLES,
@@ -29,8 +29,8 @@ export type ResumeResult = 'resumed' | 'none' | 'changed' | 'newer';
 
 /** What to tell the players when the saved game can't be continued. */
 export const NOT_RESUMED: Record<'changed' | 'newer', string> = {
-  changed: 'The story has changed in an update since it was saved.',
-  newer: 'A newer version of Chronicle saved it. Reload to update, then continue.',
+  changed: '保存したあと、更新で物語が変わった。',
+  newer: 'Chronicle の新しい版で保存されている。再読み込みして更新してから続けること。',
 };
 
 /** How many choices can be undone. */
@@ -53,7 +53,17 @@ export class Game {
   readonly saveId = signal<string | undefined>(undefined);
   /** Loaded content of the current scenario (undefined until loaded). */
   readonly content = signal<ScenarioContent | undefined>(undefined);
-  private readonly loading = new Map<ScenarioId, Promise<ScenarioContent>>();
+  private readonly loading = new Map<string, Promise<ScenarioContent>>();
+
+  constructor() {
+    // Another language chosen during a game: the open scenario's texts switch at once.
+    effect(() => {
+      this.settings.language();
+      untracked(() => {
+        if (this.content()) void this.loadContent();
+      });
+    });
+  }
 
   readonly setup = signal<GameSetup | undefined>(undefined);
   readonly view = signal<StoryView | undefined>(undefined);
@@ -358,10 +368,12 @@ export class Game {
 
   /** Loads (once) a scenario's content, without making it the current one. */
   contentOf(id: ScenarioId): Promise<ScenarioContent> {
-    let loading = this.loading.get(id);
+    const language = this.settings.language();
+    const cacheKey = `${language}:${id}`;
+    let loading = this.loading.get(cacheKey);
     if (!loading) {
-      loading = loadContent(id);
-      this.loading.set(id, loading);
+      loading = loadContent(id, undefined, language);
+      this.loading.set(cacheKey, loading);
     }
     return loading;
   }

@@ -7,6 +7,7 @@ import {
   type UiText,
 } from '@chronicle/engine';
 import { Settings } from './settings';
+import { LiteralTranslator, type Literals } from './literals';
 
 const BASE = 'content';
 
@@ -37,11 +38,23 @@ const ORIGINAL_VOICES = [
 export class Library {
   private readonly settings = inject(Settings);
   readonly texts = signal<UiText>({});
+  /** Display-time translations of the English words written into the scenarios (literals.<lang>.json). */
+  readonly literals = signal<Literals | undefined>(undefined);
+  /** {@link literals} prepared for use; undefined in English. */
+  readonly translator = computed(() => {
+    const table = this.literals();
+    return table ? new LiteralTranslator(table) : undefined;
+  });
   readonly assets = signal<AssetManifest | undefined>(undefined);
   private readonly generated = signal<GeneratedVoices>({ voices: {}, clips: {} });
   private loading?: Promise<void>;
 
   constructor() {
+    // The screen texts follow the chosen language (after the first load).
+    effect(() => {
+      const language = this.settings.language();
+      if (this.loading) void this.loading.then(() => this.loadLanguage(language));
+    });
     // An original narrator chosen while the text is not the original: its stand-in reads instead.
     effect(() => {
       const voice = this.settings.voice();
@@ -54,21 +67,26 @@ export class Library {
     });
   }
 
-  /** True while the original recordings can be chosen: English in its original version. */
+  /**
+   * True while the original recordings can be chosen: the original version, in English or in
+   * Japanese (the Japanese text is a translation of the original, so the English voice still
+   * follows it).
+   */
   private readonly originalText = computed(
-    () => this.settings.language() === 'en' && this.settings.readingMode() === 'full',
+    () =>
+      ['en', 'ja'].includes(this.settings.language()) && this.settings.readingMode() === 'full',
   );
 
   /** Every voice: the original recordings, then the generated voices. */
   readonly allVoices = computed(() => [
     ...ORIGINAL_VOICES.map((v) => ({
       value: v.value,
-      label: `${this.text(v.key, v.fallback)} (original)`,
+      label: `${this.text(v.key, v.fallback)}（オリジナル・英語）`,
       original: true,
     })),
     ...Object.entries(this.generated().voices).map(([value, name]) => ({
       value,
-      label: `${name} (generated)`,
+      label: `${name}（合成音声・英語）`,
       original: false,
     })),
   ]);
@@ -92,12 +110,33 @@ export class Library {
           r.ok ? (r.json() as Promise<GeneratedVoices>) : undefined,
         ),
       ]);
+      this.englishTexts = texts;
       this.texts.set(texts);
       this.assets.set(assets);
+      await this.loadLanguage(this.settings.language());
       if (generated) this.generated.set(generated);
     })();
     return this.loading;
   }
+
+  /** Screen texts and literal translations in the chosen language; English where missing. */
+  private async loadLanguage(language: string): Promise<void> {
+    if (language === 'en') {
+      this.literals.set(undefined);
+      this.texts.set(this.englishTexts);
+      return;
+    }
+    const [texts, literals] = await Promise.all([
+      fetch(`${BASE}/ui.${language}.json`).then((r) => (r.ok ? (r.json() as Promise<UiText>) : {})),
+      fetch(`${BASE}/literals.${language}.json`).then((r) =>
+        r.ok ? (r.json() as Promise<Literals>) : undefined,
+      ),
+    ]);
+    if (this.settings.language() !== language) return;
+    this.texts.set({ ...this.englishTexts, ...texts });
+    this.literals.set(literals);
+  }
+  private englishTexts: UiText = {};
 
   /**
    * A screen text by key; `fallback` while texts load or if the key is missing. Texts with

@@ -1,9 +1,8 @@
 name: CI
 
+# 日本語版のフォークでは自動では動かさない（手で動かすときだけ）。
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
