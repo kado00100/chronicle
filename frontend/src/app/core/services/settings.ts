@@ -38,7 +38,7 @@ interface Stored {
 const KEY = 'chronicle.settings';
 const DEFAULTS: Stored = {
   language: 'ja',
-  voice: 'female',
+  voice: 'ja-device',
   music: 0.5,
   effects: 0.8,
   voiceOver: 1,

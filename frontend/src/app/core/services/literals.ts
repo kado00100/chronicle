@@ -106,3 +106,60 @@ export function fillArgs(
   });
   return translator ? filled.replace(JA_SPACE, '') : filled;
 }
+
+const KANJI = /[\u3400-\u9fff\u3005\u3006\u30f6]/;
+const KATAKANA = /[\u30a0-\u30ff\uff66-\uff9f]/;
+const HIRAGANA = /[\u3040-\u309f]/;
+const CLOSING = /[、。，．！？!?）」』】〕〉》…‥ー・：；:;,.)\]\u2014\u2015\u30fc]/;
+const OPENING = /[「『（【〔〈《(\[]/;
+const LATIN = /[0-9A-Za-z０-９Ａ-Ｚａ-ｚ$＄]/;
+const segmenter =
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter('ja', { granularity: 'word' })
+    : undefined;
+
+/**
+ * Japanese text with a zero-width space between its phrases (文節), so that, with
+ * `word-break: keep-all`, lines break at the seams of meaning rather than mid-word. Words come
+ * from the browser's own segmenter; particles, endings and punctuation join the word before
+ * them, an opening bracket the word after it. Text without Japanese comes back unchanged.
+ */
+export function phraseBreak(text: string): string {
+  if (!segmenter || !/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return text;
+  const phrases: string[] = [];
+  let current = '';
+  let openPending = false;
+  let depth = 0;
+  for (const { segment } of segmenter.segment(text)) {
+    const first = segment[0]!;
+    const last = current.at(-1) ?? '';
+    const startsContent =
+      KANJI.test(first) || KATAKANA.test(first) || LATIN.test(first) || OPENING.test(first);
+    const afterPunct = /[、。，．！？!?…‥：；]/.test(last);
+    const afterBracket = /[）」』】〕〉》)\]]/.test(last);
+    const compound =
+      (KANJI.test(last) && KANJI.test(first)) ||
+      (KATAKANA.test(last) && KATAKANA.test(first)) ||
+      (LATIN.test(last) && (LATIN.test(first) || KANJI.test(first)));
+    let breakHere = false;
+    if (!current || openPending || (depth > 0 && OPENING.test(current) && current.length < 14)) breakHere = false;
+    else if (/^\s+$/.test(segment) || CLOSING.test(first)) breakHere = false;
+    else if (afterPunct) breakHere = true;
+    else if (afterBracket) breakHere = startsContent;
+    else if (startsContent && !compound) breakHere = HIRAGANA.test(last) || CLOSING.test(last);
+    else if (HIRAGANA.test(first) && current.length >= 12 && /[をにがはへとでもの]$/.test(current))
+      breakHere = true;
+    if (breakHere) {
+      phrases.push(current);
+      current = '';
+    }
+    current += segment;
+    openPending = OPENING.test(segment.at(-1) ?? '');
+    for (const c of segment) {
+      if (OPENING.test(c)) depth++;
+      else if (/[）」』】〕〉》)\]]/.test(c)) depth = Math.max(0, depth - 1);
+    }
+  }
+  if (current) phrases.push(current);
+  return phrases.join('\u200b');
+}

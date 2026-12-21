@@ -1,4 +1,6 @@
 :host {
+  font-family: var(--font-rules);
+  font-size: 0.94em;
   display: block;
 }
 ul,

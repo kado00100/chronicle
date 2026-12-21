@@ -2,9 +2,22 @@
   display: contents;
 }
 
-/* Story and rules share one typeface: the automatic split between them (TextKind) is right
-   often enough for the reading modes, not for switching fonts mid-paragraph. Structure tells
-   them apart instead – headings, setup boxes, and app commands as a notice. */
+/* Japanese edition: the story keeps the antique Mincho of the page; rules, app commands and
+   the choices to tap are set in a plain gothic, so they read as "not story" at a glance. */
+.instruction,
+.command,
+.story-link,
+.used-link,
+.panel-link,
+.round-link,
+.continue-inline,
+.setup-continue {
+  font-family: var(--font-rules);
+}
+.instruction {
+  font-size: 0.94em;
+  line-height: 1.75;
+}
 .command {
   display: block;
   margin: 0.5rem 0;

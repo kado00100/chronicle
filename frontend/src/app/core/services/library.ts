@@ -11,6 +11,10 @@ import { LiteralTranslator, type Literals } from './literals';
 
 const BASE = 'content';
 
+/** The narrator that reads the Japanese text with the device's own speech (no recordings). */
+export const JA_DEVICE_VOICE = 'ja-device';
+const JA_DEVICE_AVAILABLE = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
 /**
  * The original app's voices, named by its screen texts. They only read the original English
  * text; with another version or language the generated `standIn` takes over.
@@ -91,10 +95,16 @@ export class Library {
     })),
   ]);
 
-  /** Voice choices: the original recordings only with the original text. */
-  readonly voices = computed(() =>
-    this.allVoices().filter((v) => this.originalText() || !v.original),
-  );
+  /**
+   * Voice choices: the original recordings only with the original text; in Japanese, also the
+   * device's own Japanese voice, which reads every story page (`ja-device`).
+   */
+  readonly voices = computed(() => [
+    ...(this.settings.language() === 'ja' && JA_DEVICE_AVAILABLE
+      ? [{ value: JA_DEVICE_VOICE, label: '日本語（端末の読み上げ）', original: false }]
+      : []),
+    ...this.allVoices().filter((v) => this.originalText() || !v.original),
+  ]);
 
   /** Scenario id → its introduction's passage (voice test page). */
   readonly intros = computed(() => this.generated().intros ?? {});

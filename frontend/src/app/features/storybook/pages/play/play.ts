@@ -10,8 +10,10 @@ import {
   isDevMode,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import type { Out } from '@chronicle/engine';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { AudioPlayer } from '../../../../core/services/audio';
@@ -19,7 +21,8 @@ import { Game, NOT_RESUMED, type ResumeResult } from '../../../../core/services/
 import { SavedGames } from '../../../../core/services/saved-games';
 import { bugReportUrl } from '../../../../core/utils/bug-report';
 import { Autofocus } from '../../../../shared/directives/autofocus/autofocus';
-import { Library } from '../../../../core/services/library';
+import { JA_DEVICE_VOICE, Library } from '../../../../core/services/library';
+import { fillArgs } from '../../../../core/services/literals';
 import { Settings } from '../../../../core/services/settings';
 import { LogBook } from '../../components/log-book/log-book';
 import { RoundBar } from '../../../../shared/components/round-bar/round-bar';
@@ -203,7 +206,40 @@ export class Play {
       title.focus({ preventScroll: true });
     });
 
+    // The device's Japanese voice reads each new page's story once. Never a page that opens
+    // with a hand-over, nor while a player holds the storybook for a secret: those pages are
+    // for one player's eyes only.
+    effect(() => {
+      const page = this.page();
+      const body = this.body();
+      if (this.settings.voice() !== JA_DEVICE_VOICE || this.settings.language() !== 'ja') return;
+      if (page === this.spokenPage) return;
+      this.spokenPage = page;
+      if (untracked(() => this.holding()) || handoverNotice(body, false)) return;
+      const text = this.storyText(body);
+      untracked(() => this.audio.speak(text));
+    });
+
     inject(DestroyRef).onDestroy(startPlaySession(this.game, this.pauseOpen));
+  }
+
+  private spokenPage?: string;
+
+  /** The page's story text (not rules or choices) as plain words, for reading aloud. */
+  private storyText(out: Out[]): string {
+    const translator = this.library.translator();
+    return out
+      .map((o): string => {
+        if (o.t === 'group') return this.storyText(o.children);
+        if (o.t === 'br') return '\n';
+        if (o.t !== 'text' || o.kind !== 'narrative') return '';
+        return fillArgs(this.game.text(o.key, 'narrative'), o.args, translator)
+          .replace(/\{icon:[^}]*\}/g, '')
+          .replace(/\\(.)/g, '$1')
+          .replace(/\*/g, '');
+      })
+      .join('')
+      .replace(/\n{2,}/g, '\n');
   }
 
   private readonly endingTitles = computed(() => {

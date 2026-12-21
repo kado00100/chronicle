@@ -30,12 +30,20 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: arduino/setup-task@v2
-        with:
-          version: 3.x
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci
+      # 日本語フォント（物語＝Zen Antique、ルール＝BIZ UDPゴシック）。package-lock を変えずに入れる。
+      - run: npm install --no-save -w frontend @fontsource/zen-antique@5 @fontsource/biz-udpgothic@5
+      # アプリが読む内容（シナリオ・訳文・画面の文字・画像・音声）を frontend/public/content にコピーする。
+      - run: |
+          rm -rf frontend/public/content
+          mkdir -p frontend/public/content
+          for f in content/*/scenario.json content/*/strings.*.json content/*/extras.json; do mkdir -p "frontend/public/$(dirname "$f")" && cp "$f" "frontend/public/$f"; done
+          cp content/ui.*.json content/literals.*.json frontend/public/content/
+          cp -r content/assets frontend/public/content/
+          cp CHANGELOG.md frontend/public/content/changelog.md
       # 公開先は https://<アカウント名>.github.io/<リポジトリ名>/
-      - run: task frontend:build BASE_HREF="/${{ github.event.repository.name }}/" OUTPUT_DIR="$PWD/build/pages"
+      - run: npx ng build --configuration=production --output-path="$PWD/../build/pages" --base-href="/${{ github.event.repository.name }}/"
+        working-directory: frontend
         env:
           CI: "true"
       # GitHub Pages には SPA 用の振り分けがないので、404 ページでアプリを起動させる。

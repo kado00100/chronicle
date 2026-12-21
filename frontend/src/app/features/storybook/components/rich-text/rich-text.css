@@ -19,3 +19,11 @@
   font-variant: small-caps;
   color: var(--color-accent-text);
 }
+
+/* Japanese: lines break only between phrases (see phraseBreak), a word that is too long for
+   the line anywhere. */
+:host(.ja) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}

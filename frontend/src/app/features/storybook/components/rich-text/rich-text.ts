@@ -3,12 +3,13 @@ import { parseMarkup } from '@chronicle/engine';
 
 type Span = ReturnType<typeof parseMarkup>[number];
 import { Library } from '../../../../core/services/library';
-import { fillArgs } from '../../../../core/services/literals';
+import { fillArgs, phraseBreak } from '../../../../core/services/literals';
 
 /** Renders string-table markup: **bold**, *italic*, {icon:NAME}, {0} placeholders. */
 @Component({
   selector: 'cr-rich-text',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.ja]': '!!library.translator()' },
   templateUrl: './rich-text.html',
   styleUrl: './rich-text.css',
 })
@@ -20,8 +21,11 @@ export class RichText {
 
   /** Punctuation right after an icon moves into the icon's span (`tail`), so it can't wrap away. */
   protected readonly spans = computed(() => {
+    const translator = this.library.translator();
     const spans: (Span & { tail?: string })[] = parseMarkup(
-      fillArgs(this.text(), this.args() ?? [], this.library.translator()),
+      fillArgs(this.text(), this.args() ?? [], translator),
+    ).map((span) =>
+      translator && span.t === 'text' ? { ...span, text: phraseBreak(span.text) } : span,
     );
     return spans.map((span, i) => {
       const next = spans[i + 1];

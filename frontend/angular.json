@@ -30,6 +30,9 @@
               "@fontsource/eb-garamond/600.css",
               "@fontsource/im-fell-english-sc/400.css",
               "@fontsource/cinzel/800.css",
+              "@fontsource/zen-antique/400.css",
+              "@fontsource/biz-udpgothic/400.css",
+              "@fontsource/biz-udpgothic/700.css",
               "src/styles.css"
             ]
           },

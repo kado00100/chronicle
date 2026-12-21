@@ -36,7 +36,61 @@ export class AudioPlayer {
       const volume = this.settings.voiceOver();
       const muted = this.settings.muted();
       if (this.voice) Object.assign(this.voice, { volume, muted });
+      // The device's speech can't change volume mid-sentence: muting or silencing stops it.
+      if ((muted || volume === 0) && this.speaking) this.stopSpeech();
     });
+    // iOS only lets a page speak after it has spoken during a tap: an empty utterance on the
+    // first tap unlocks it for the rest of the visit.
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const unlock = () => {
+        for (const type of ['pointerdown', 'keydown'] as const)
+          document.removeEventListener(type, unlock, true);
+        try {
+          const u = new SpeechSynthesisUtterance('');
+          u.volume = 0;
+          speechSynthesis.speak(u);
+        } catch {
+          // No speech on this device: the voice simply isn't offered.
+        }
+      };
+      for (const type of ['pointerdown', 'keydown'] as const)
+        document.addEventListener(type, unlock, { capture: true });
+    }
+  }
+
+  private speaking = false;
+
+  /** True where the device can read Japanese aloud (the `ja-device` narrator). */
+  static canSpeak(): boolean {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window;
+  }
+
+  /**
+   * Reads `text` aloud with the device's Japanese voice (the `ja-device` narrator); stops any
+   * voice-over still playing.
+   */
+  speak(text: string): void {
+    this.stopVoice();
+    const volume = this.settings.voiceOver();
+    if (!AudioPlayer.canSpeak() || !text.trim() || volume === 0 || this.settings.muted()) return;
+    const voices = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('ja'));
+    // Long texts are read sentence by sentence: some devices stop a single long utterance.
+    const parts = text.match(/[^。！？!?\n]+[。！？!?]*|\n/g)?.filter((t) => t.trim()) ?? [text];
+    for (const part of parts) {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = 'ja-JP';
+      u.volume = volume;
+      u.rate = 1;
+      const voice = voices.find((v) => v.localService) ?? voices[0];
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    }
+    this.speaking = true;
+  }
+
+  private stopSpeech(): void {
+    if (AudioPlayer.canSpeak()) speechSynthesis.cancel();
+    this.speaking = false;
   }
 
   /** Loops the music of a scenario (or the title music); keeps playing if it's already on. */
@@ -129,5 +183,6 @@ export class AudioPlayer {
   stopVoice(): void {
     this.voice?.pause();
     this.voice = undefined;
+    if (this.speaking) this.stopSpeech();
   }
 }
