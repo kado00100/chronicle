@@ -4623,7 +4623,7 @@
   "full": "**恐れられる実験**"
  },
  "Prosperity2.7": {
-  "full": "屋敷のアクションで実験を行うたびに、{icon:Creepy_Icon}を1得る。"
+  "full": "実験を行う（Perform Experiment）アクションを行うたびに、{icon:Creepy_Icon}を1得る。"
  },
  "Prosperity2.8": {
   "full": "**農夫の市場（Farmer's Market）**"
@@ -4674,7 +4674,7 @@
   "full": "**恐れられる実験**"
  },
  "Prosperity3.7": {
-  "full": "屋敷のアクションで実験を行うたびに、{icon:Creepy_Icon}を1得る。"
+  "full": "実験を行う（Perform Experiment）アクションを行うたびに、{icon:Creepy_Icon}を1得る。"
  },
  "Prosperity3.8": {
   "full": "**農夫の市場（Farmer's Market）**"
