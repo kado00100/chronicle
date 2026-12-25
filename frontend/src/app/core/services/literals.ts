@@ -9,11 +9,13 @@ import { escapeMarkup } from '@chronicle/engine';
  * - `regex`: [pattern, replacement]; `%1`, `%2` … stand for the captured parts, which are
  *   translated in turn
  * - `sub`: pieces inside a longer value (longest first)
+ * - `answers`: translated ways to type a word the story asks for (prompt variable → typed → expected)
  */
 export interface Literals {
   exact?: Record<string, string>;
   regex?: [string, string][];
   sub?: Record<string, string>;
+  answers?: Record<string, Record<string, string>>;
 }
 
 /** The original app's Unity and Harlowe tags, as string-table markup. */

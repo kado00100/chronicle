@@ -469,5 +469,30 @@
   "as a spider held by a thread above an all-consuming flame": "すべてを焼き尽くす炎の上で糸一本に吊られた蜘蛛",
   "the world will tremble at the mere utterance of my name.": "世界は私の名を口にするだけで震えおののくだろう。",
   "I have surely unlocked a most flawless scheme to extend my existence indefinitely!": "私は、己の存在を無限に延ばす、このうえなく完璧な仕組みを確かに解き明かしたのだ！"
+ },
+ "answers": {
+  "password": {
+   "アルファ": "alpha",
+   "あるふぁ": "alpha",
+   "月": "moon",
+   "つき": "moon",
+   "ムーン": "moon",
+   "遠吠え": "howl",
+   "遠吼え": "howl",
+   "とおぼえ": "howl",
+   "ハウル": "howl",
+   "右": "right",
+   "みぎ": "right",
+   "正しい": "right",
+   "正義": "right",
+   "ライト": "right",
+   "十字": "cross",
+   "十字架": "cross",
+   "クロス": "cross",
+   "ボルト": "bolt",
+   "稲妻": "bolt",
+   "太矢": "bolt",
+   "矢": "bolt"
+  }
  }
 }

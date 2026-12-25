@@ -31,6 +31,7 @@ import { StoryOutput } from '../../components/story-output/story-output';
 import { formatDuration } from '../../../../shared/utils/duration';
 import { Modal } from '../../../../shared/components/modal/modal';
 import { SettingsPanel } from '../../../../shared/components/settings-panel/settings-panel';
+import { normalizeAnswer } from '../../utils/answer';
 import { handoverNotice, noticeLink, onlyWay, pageBody } from '../../utils/page-layout';
 import { startPlaySession } from '../../utils/play-session';
 
@@ -76,7 +77,9 @@ export class Play {
   protected readonly answerForm = form(this.answer, (p) => required(p.value), {
     submission: {
       action: async (f) => {
-        this.game.answer(f.value().value());
+        const variable = this.game.view()?.prompt?.var ?? '';
+        const aliases = this.library.literals()?.answers;
+        this.game.answer(normalizeAnswer(variable, f.value().value(), aliases));
         this.answer.set({ value: '' });
         return undefined;
       },
