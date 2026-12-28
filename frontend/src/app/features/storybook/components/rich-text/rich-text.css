@@ -27,3 +27,8 @@
   overflow-wrap: anywhere;
   line-break: strict;
 }
+
+/* The story's Mincho has no bold cut and the browser's imitation is faint: a hairline helps. */
+:host(.ja) .font-semibold {
+  -webkit-text-stroke: var(--bold-stroke, 0.025em) currentColor;
+}

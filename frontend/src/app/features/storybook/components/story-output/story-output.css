@@ -12,6 +12,8 @@
 .round-link,
 .continue-inline,
 .setup-continue {
+  /* This face has a true bold. */
+  --bold-stroke: 0px;
   font-family: var(--font-rules);
 }
 .instruction {

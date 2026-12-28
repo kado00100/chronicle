@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { phraseBreak, phraseBreakAll } from './literals';
+
+const seams = (text: string) => phraseBreak(text).split('\u200b');
+
+describe('phraseBreak', () => {
+  it('breaks between phrases, not inside words', () => {
+    expect(seams('箱から知識を取り出す。')).toEqual(['箱から', '知識を', '取り出す。']);
+  });
+
+  it('keeps この and set phrases with the word they belong to', () => {
+    expect(seams('私はこの部屋で待つ。')).toEqual(['私は', 'この部屋で', '待つ。']);
+    expect(phraseBreak('それ以上の話はない。')).not.toContain('それ\u200b以上');
+  });
+
+  it('reads the pieces of a line as one sentence', () => {
+    const [before, bold] = phraseBreakAll(['直ちに', '3VPを得る', '。']);
+    expect(`${before}${bold}`).toContain('直ちに\u200b3VPを');
+  });
+
+  it('keeps an icon with the text after it', () => {
+    expect(phraseBreakAll(['箱から', null, 'トークンを取り出す。'])).toEqual([
+      '箱から\u200b',
+      null,
+      'トークンを\u200b取り出す。',
+    ]);
+  });
+
+  it('keeps a letter with the name it numbers', () => {
+    expect(phraseBreak('物語帳をプレイヤーAに渡す')).toContain('プレイヤーAに');
+  });
+
+  it('leaves other languages alone', () => {
+    expect(phraseBreak('Turn to page 3.')).toBe('Turn to page 3.');
+  });
+});

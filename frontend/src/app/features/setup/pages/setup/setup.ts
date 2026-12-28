@@ -52,16 +52,20 @@ export class Setup {
     return `${this.t('@ViewPlayerIntro.introPanelText1')}${word}${this.t('@ViewPlayerIntro.introPanelText2')}`;
   });
   protected readonly namePrompt = computed(() =>
-    this.t(
-      'UI/PlayerSelection/ViewArea/DescriptionText',
-      'Player A - Please enter your given name:',
-    ).replace(/Player A|プレイヤーA/, `プレイヤー${LETTERS[this.current()]}`),
+    phraseBreak(
+      this.library.text(
+        'UI/PlayerSelection/ViewArea/DescriptionText',
+        'Player A - Please enter your given name:',
+      ).replace(/Player A|プレイヤーA/, `プレイヤー${LETTERS[this.current()]}`),
+    ),
   );
   protected readonly passTo = computed(() =>
-    this.t(
-      'UI/PlayerSelection/ViewArea/Tooltip/ToolTipText',
-      'Carefully pass the storybook to Player A',
-    ).replace(/Player A|プレイヤーA/, `プレイヤー${LETTERS[this.current()]}`),
+    phraseBreak(
+      this.library.text(
+        'UI/PlayerSelection/ViewArea/Tooltip/ToolTipText',
+        'Carefully pass the storybook to Player A',
+      ).replace(/Player A|プレイヤーA/, `プレイヤー${LETTERS[this.current()]}`),
+    ),
   );
   protected readonly villageIntro = computed(
     () =>

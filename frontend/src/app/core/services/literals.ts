@@ -120,29 +120,79 @@ const segmenter =
     ? new Intl.Segmenter('ja', { granularity: 'word' })
     : undefined;
 
-/**
- * Japanese text with a zero-width space between its phrases (文節), so that, with
- * `word-break: keep-all`, lines break at the seams of meaning rather than mid-word. Words come
- * from the browser's own segmenter; particles, endings and punctuation join the word before
- * them, an opening bracket the word after it. Text without Japanese comes back unchanged.
- */
-export function phraseBreak(text: string): string {
-  if (!segmenter || !/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return text;
+/** Stands for an icon among the text. */
+const ICON = '\ufffc';
+const ZWSP = '\u200b';
+
+/** Words that belong to the one after them: この|世代, 我が|一族. */
+const ATTACHED = /^[「『（]?(この|その|あの|どの|ある|ここ|もう|こんな|そんな|どんな|我が|わが)$/;
+/** Such a word left at the end of the phrase before: 私はこの|部屋. */
+const TRAILING = /^(.*[はがをにでとものへ])((?:この|その|あの|どの|こんな|そんな|どんな|我が|わが))$/;
+/** First halves of set phrases and compound verbs in kana: それ|以上, 目の|前, やり|遂げた. */
+const FIRST_HALF =
+  /(それ|これ|目の|手の|(^|[^\u3040-\u309f])(やり|かき|のぞき|うろつき|ふり|つかみ|もぎ|ねじ|しがみ|よじ)|変わり|乗っ|させ)$/;
+const SECOND_HALF = /^(以上|以外|以来|以降|前[のにでをは、]|当たり|ひら|届|遂|立て|込|回|果て|取|方[にはがをで])/;
+/** Helper words that finish the phrase before them. */
+const HELPER = /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
+/** Kana words a long run of kana can break before. */
+const KANA_WORD =
+  /^(こと|もの|とき|ところ|ため|よう|わけ|はず|いる|いた|いない|しまう|しまっ|くださ|ある|あっ|でき|なる|なっ|くれ|おく|いく|くる|そう|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり)/;
+
+/** Width in full-width characters. */
+const widthOf = (s: string) => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 0x250 ? 0.5 : 1), 0);
+
+/** Splits a phrase too long for a phone's line at its best inner seam. */
+function splitLong(phrase: string): string[] {
+  const total = widthOf(phrase);
+  if (total <= 11 || !segmenter) return [phrase];
+  let best = -1;
+  let bestScore = Infinity;
+  let at = 0;
+  let previous = '';
+  for (const { segment } of segmenter.segment(phrase)) {
+    const left = widthOf(phrase.slice(0, at));
+    const right = total - left;
+    const bracket = segment[0] === '（' && left >= 2;
+    const seam =
+      bracket ||
+      (left >= 4 &&
+        right >= 4 &&
+        !OPENING.test(previous) &&
+        (KANA_WORD.test(phrase.slice(at)) ||
+          (/[はがをにともでてば]$/.test(previous) &&
+            (KANJI.test(segment) || KATAKANA.test(segment) || LATIN.test(segment)))));
+    const score = bracket ? -1 : Math.abs(left - right);
+    if (seam && score < bestScore) {
+      best = at;
+      bestScore = score;
+    }
+    at += segment.length;
+    previous = segment;
+  }
+  if (best < 0) return [phrase];
+  return [...splitLong(phrase.slice(0, best)), ...splitLong(phrase.slice(best))];
+}
+
+function phrasesOf(text: string): string[] {
   const phrases: string[] = [];
   let current = '';
   let openPending = false;
   let depth = 0;
   let previous = '';
-  for (const { segment } of segmenter.segment(text)) {
+  for (const { segment } of segmenter!.segment(text)) {
     const first = segment[0]!;
     const last = current.at(-1) ?? '';
     const startsContent =
-      KANJI.test(first) || KATAKANA.test(first) || LATIN.test(first) || OPENING.test(first);
+      KANJI.test(first) ||
+      KATAKANA.test(first) ||
+      LATIN.test(first) ||
+      OPENING.test(first) ||
+      first === ICON;
     const afterPunct = /[、。，．！？!?…‥：；]/.test(last);
     const afterBracket = /[）」』】〕〉》)\]]/.test(last);
     const compound =
       (KANJI.test(last) && KANJI.test(first)) ||
-      (KATAKANA.test(last) && KATAKANA.test(first)) ||
+      (KATAKANA.test(last) && (KATAKANA.test(first) || LATIN.test(first))) ||
       (LATIN.test(last) && (LATIN.test(first) || KANJI.test(first)));
     // A verb stem before another verb (魅了し|続ける, 押し|広げる) or an honorific お/ご
     // belongs to the word after it.
@@ -151,7 +201,14 @@ export function phraseBreak(text: string): string {
         /[\u3400-\u9fff][しりきみちびいえけげせねべめれじぎぢ]$/.test(current)) ||
       /^[おご]$/.test(previous);
     let breakHere = false;
-    if (!current || openPending || joined || (depth > 0 && OPENING.test(current) && current.length < 14)) breakHere = false;
+    if (
+      !current ||
+      openPending ||
+      joined ||
+      last === ICON ||
+      (depth > 0 && OPENING.test(current) && current.length < 14)
+    )
+      breakHere = false;
     else if (/^\s+$/.test(segment) || CLOSING.test(first)) breakHere = false;
     else if (afterPunct) breakHere = true;
     else if (afterBracket) breakHere = startsContent;
@@ -176,5 +233,61 @@ export function phraseBreak(text: string): string {
     }
   }
   if (current) phrases.push(current);
-  return phrases.join('\u200b');
+
+  const merged: string[] = [];
+  const loose = phrases.flatMap((phrase) => TRAILING.exec(phrase)?.slice(1) ?? [phrase]);
+  for (const phrase of loose) {
+    const before = merged.at(-1);
+    const together =
+      before !== undefined &&
+      widthOf(before) + widthOf(phrase) <= 13 &&
+      (ATTACHED.test(before) ||
+        (FIRST_HALF.test(before) && SECOND_HALF.test(phrase)) ||
+        (HIRAGANA.test(before.at(-1)!) && HELPER.test(phrase)));
+    if (together) merged[merged.length - 1] = before + phrase;
+    else merged.push(phrase);
+  }
+  return merged.flatMap(splitLong);
+}
+
+/**
+ * Japanese text with a zero-width space between its phrases (文節), so that, with
+ * `word-break: keep-all`, lines break at the seams of meaning rather than mid-word. Words come
+ * from the browser's own segmenter; particles, endings and punctuation join the word before
+ * them, an opening bracket the word after it. The pieces of a line (bold, italic, icons as
+ * `null`) are read as one sentence, so a phrase may start or end where the style changes.
+ * Text without Japanese comes back unchanged.
+ */
+export function phraseBreakAll(broken: readonly (string | null)[]): (string | null)[] {
+  // Texts broken before (e.g. put together from several) are broken anew.
+  const pieces = broken.map((p) => p?.replaceAll(ZWSP, '') ?? null);
+  const text = pieces.map((p) => p ?? ICON).join('');
+  if (!segmenter || !/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return [...pieces];
+  const cuts = new Set<number>();
+  let at = 0;
+  for (const phrase of phrasesOf(text)) {
+    if (at) cuts.add(at);
+    at += phrase.length;
+  }
+  const out: (string | null)[] = [];
+  let start = 0;
+  for (const piece of pieces) {
+    const length = piece === null ? 1 : piece.length;
+    if (piece === null) {
+      const before = out.at(-1);
+      if (cuts.has(start) && typeof before === 'string') out[out.length - 1] = before + ZWSP;
+      out.push(null);
+    } else {
+      let s = '';
+      for (let i = 0; i < length; i++) s += (cuts.has(start + i) ? ZWSP : '') + piece[i];
+      out.push(s);
+    }
+    start += length;
+  }
+  return out;
+}
+
+/** {@link phraseBreakAll} for one text. */
+export function phraseBreak(text: string): string {
+  return phraseBreakAll([text])[0]!;
 }
