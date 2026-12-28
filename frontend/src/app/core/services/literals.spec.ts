@@ -30,6 +30,10 @@ describe('phraseBreak', () => {
     expect(phraseBreak('物語帳をプレイヤーAに渡す')).toContain('プレイヤーAに');
   });
 
+  it('does not split a polite いただく from its verb', () => {
+    expect(phraseBreak('どうかお許しいただきたい。')).not.toContain('お許し\u200bいただ');
+  });
+
   it('leaves other languages alone', () => {
     expect(phraseBreak('Turn to page 3.')).toBe('Turn to page 3.');
   });

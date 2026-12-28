@@ -136,7 +136,7 @@ const SECOND_HALF = /^(以上|以外|以来|以降|前[のにでをは、]|当�
 const HELPER = /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
 /** Kana words a long run of kana can break before. */
 const KANA_WORD =
-  /^(こと|もの|とき|ところ|ため|よう|わけ|はず|いる|いた|いない|しまう|しまっ|くださ|ある|あっ|でき|なる|なっ|くれ|おく|いく|くる|そう|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり)/;
+  /^(こと|もの|とき|ところ|ため|よう|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|でき|なる|なっ|くれ|おく|いく|くる|そう|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり)/;
 
 /** Width in full-width characters. */
 const widthOf = (s: string) => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 0x250 ? 0.5 : 1), 0);
@@ -144,7 +144,7 @@ const widthOf = (s: string) => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 0x
 /** Splits a phrase too long for a phone's line at its best inner seam. */
 function splitLong(phrase: string): string[] {
   const total = widthOf(phrase);
-  if (total <= 11 || !segmenter) return [phrase];
+  if (total <= 13 || !segmenter) return [phrase];
   let best = -1;
   let bestScore = Infinity;
   let at = 0;
@@ -240,10 +240,11 @@ function phrasesOf(text: string): string[] {
     const before = merged.at(-1);
     const together =
       before !== undefined &&
-      widthOf(before) + widthOf(phrase) <= 13 &&
-      (ATTACHED.test(before) ||
-        (FIRST_HALF.test(before) && SECOND_HALF.test(phrase)) ||
-        (HIRAGANA.test(before.at(-1)!) && HELPER.test(phrase)));
+      ((widthOf(before) + widthOf(phrase) <= 13 &&
+        (ATTACHED.test(before) || (FIRST_HALF.test(before) && SECOND_HALF.test(phrase)))) ||
+        (widthOf(before) + widthOf(phrase) <= 16 &&
+          HIRAGANA.test(before.at(-1)!) &&
+          HELPER.test(phrase)));
     if (together) merged[merged.length - 1] = before + phrase;
     else merged.push(phrase);
   }
