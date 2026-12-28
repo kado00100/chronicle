@@ -6,6 +6,8 @@
 }
 .sheet {
   display: grid;
+  /* Never wider than the screen, whatever is in it (a text field asks for its own width). */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 1rem;
   max-width: 34rem;
@@ -90,12 +92,14 @@ h1 {
 }
 .form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   justify-items: center;
   width: 100%;
 }
 .form .field {
-  width: min(22rem, 100%);
+  width: 100%;
+  max-width: 22rem;
   text-align: left;
 }
 .tooltip {

@@ -3,7 +3,7 @@ import { parseMarkup } from '@chronicle/engine';
 
 type Span = ReturnType<typeof parseMarkup>[number];
 import { Library } from '../../../../core/services/library';
-import { fillArgs, phraseBreakAll } from '../../../../core/services/literals';
+import { bracketParts, fillArgs, phraseBreakAll } from '../../../../core/services/literals';
 
 /** Renders string-table markup: **bold**, *italic*, {icon:NAME}, {0} placeholders. */
 @Component({
@@ -44,6 +44,13 @@ export class RichText {
       return { ...span, tail: { ...next, text: tail } };
     });
   });
+
+  /** The text of a span in runs; those with `keep` stay on one line. */
+  protected parts(index: number, text: string): { text: string; keep: boolean }[] {
+    if (!this.library.translator()) return [{ text, keep: false }];
+    const next = this.spans()[index + 1];
+    return bracketParts(text, !next || next.t === 'newline');
+  }
 
   protected iconLabel(name: string): string {
     return name

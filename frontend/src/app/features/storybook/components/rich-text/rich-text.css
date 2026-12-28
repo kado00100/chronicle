@@ -1,6 +1,11 @@
 .glue {
   white-space: nowrap;
 }
+/* A short 「…」, moved to the next line whole. */
+.keep {
+  display: inline-block;
+  max-width: 100%;
+}
 .icon {
   filter: var(--icon-halo, none);
   display: inline-block;

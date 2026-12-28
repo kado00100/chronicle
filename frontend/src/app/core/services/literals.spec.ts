@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phraseBreak, phraseBreakAll } from './literals';
+import { bracketParts, phraseBreak, phraseBreakAll } from './literals';
 
 const seams = (text: string) => phraseBreak(text).split('\u200b');
 
@@ -32,6 +32,16 @@ describe('phraseBreak', () => {
 
   it('does not split a polite いただく from its verb', () => {
     expect(phraseBreak('どうかお許しいただきたい。')).not.toContain('お許し\u200bいただ');
+  });
+
+  it('keeps a short bracketed name in one piece', () => {
+    const text = phraseBreak('シナリオ箱から「いかがわしい取引」カードを取り出す。');
+    expect(text).not.toContain('「\u200b');
+    expect(bracketParts(text, true)).toEqual([
+      { text: 'シナリオ箱から\u200b', keep: false },
+      { text: '「いかがわしい取引」', keep: true },
+      { text: '\u200bカードを\u200b取り出す。', keep: false },
+    ]);
   });
 
   it('leaves other languages alone', () => {

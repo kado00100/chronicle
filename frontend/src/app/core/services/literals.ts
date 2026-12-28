@@ -127,13 +127,16 @@ const ZWSP = '\u200b';
 /** Words that belong to the one after them: この|世代, 我が|一族. */
 const ATTACHED = /^[「『（]?(この|その|あの|どの|ある|ここ|もう|こんな|そんな|どんな|我が|わが)$/;
 /** Such a word left at the end of the phrase before: 私はこの|部屋. */
-const TRAILING = /^(.*[はがをにでとものへ])((?:この|その|あの|どの|こんな|そんな|どんな|我が|わが))$/;
+const TRAILING =
+  /^(.*[はがをにでとものへ])((?:この|その|あの|どの|こんな|そんな|どんな|我が|わが))$/;
 /** First halves of set phrases and compound verbs in kana: それ|以上, 目の|前, やり|遂げた. */
 const FIRST_HALF =
   /(それ|これ|目の|手の|(^|[^\u3040-\u309f])(やり|かき|のぞき|うろつき|ふり|つかみ|もぎ|ねじ|しがみ|よじ)|変わり|乗っ|させ)$/;
-const SECOND_HALF = /^(以上|以外|以来|以降|前[のにでをは、]|当たり|ひら|届|遂|立て|込|回|果て|取|方[にはがをで])/;
+const SECOND_HALF =
+  /^(以上|以外|以来|以降|前[のにでをは、]|当たり|ひら|届|遂|立て|込|回|果て|取|方[にはがをで])/;
 /** Helper words that finish the phrase before them. */
-const HELPER = /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
+const HELPER =
+  /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
 /** Kana words a long run of kana can break before. */
 const KANA_WORD =
   /^(こと|もの|とき|ところ|ため|よう|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|でき|なる|なっ|くれ|おく|いく|くる|そう|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり)/;
@@ -267,7 +270,10 @@ export function phraseBreakAll(broken: readonly (string | null)[]): (string | nu
   const cuts = new Set<number>();
   let at = 0;
   for (const phrase of phrasesOf(text)) {
-    if (at) cuts.add(at);
+    // Whatever the browser's segmenter says: never right after an opening bracket.
+    let cut = at;
+    while (cut > 0 && OPENING.test(text[cut - 1]!)) cut--;
+    if (cut) cuts.add(cut);
     at += phrase.length;
   }
   const out: (string | null)[] = [];
@@ -286,6 +292,31 @@ export function phraseBreakAll(broken: readonly (string | null)[]): (string | nu
     start += length;
   }
   return out;
+}
+
+/**
+ * The phrases of a {@link phraseBreakAll} piece, with those to keep in one piece marked: a
+ * short phrase that starts with an opening bracket. Safari may otherwise leave the bracket
+ * behind at the end of the line. `last`: nothing follows this piece on its line.
+ */
+export function bracketParts(piece: string, last: boolean): { text: string; keep: boolean }[] {
+  const parts: { text: string; keep: boolean }[] = [];
+  const phrases = piece.split(ZWSP);
+  phrases.forEach((phrase, i) => {
+    const seamAfter = i < phrases.length - 1;
+    const keep =
+      i > 0 && (seamAfter || last) && OPENING.test(phrase[0] ?? '') && widthOf(phrase) <= 11;
+    // A word joiner holds the bracket of a longer phrase to its first word.
+    const text = phrase.replace(/([「『（])(?!\u2060)/g, '$1\u2060');
+    const before = parts.at(-1);
+    if (keep) parts.push({ text: phrase, keep });
+    else if (before && !before.keep) before.text += text;
+    else parts.push({ text, keep });
+    if (!seamAfter) return;
+    if (keep) parts.push({ text: ZWSP, keep: false });
+    else parts.at(-1)!.text += ZWSP;
+  });
+  return parts;
 }
 
 /** {@link phraseBreakAll} for one text. */
