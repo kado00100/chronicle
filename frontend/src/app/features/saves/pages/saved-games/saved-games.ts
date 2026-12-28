@@ -24,7 +24,7 @@ const lastPlayed = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 
 /** Where a saved game stands, without giving the story away. */
 function standing(save: SaveSummary): string {
-  if (save.status === 'changed') return `続けられない：${NOT_RESUMED.changed}`;
+  if (save.status === 'changed') return `続けられません：${NOT_RESUMED.changed}`;
   if (save.status === 'newer') return NOT_RESUMED.newer;
   if (save.finished) return '終了';
   if (save.roundsDone >= ROUNDS) return '最終得点計算';

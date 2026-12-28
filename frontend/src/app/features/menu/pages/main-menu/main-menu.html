@@ -13,7 +13,7 @@
 
   @if (whatsNew.unseen()) {
     <p class="updated" role="status">
-      <span>Chronicleが{{ whatsNew.version }}に更新された。</span>
+      <span>Chronicleが{{ whatsNew.version }}に更新されました。</span>
       <a routerLink="/whats-new">更新内容を見る</a>
       <button
         type="button"
@@ -29,12 +29,12 @@
     <p class="updated" role="status">
       @if (hint === 'prompt') {
         <span
-          >Chronicleをインストールする：全画面で開き、オフラインでも動き、ゲームを安全に保存できる。</span
+          >Chronicleをインストールする：全画面で開き、オフラインでも動き、ゲームを安全に保存できます。</span
         >
         <button type="button" class="link" (click)="install.prompt()">インストール</button>
       } @else {
         <span
-          >最初のゲームの前に、共有 →「ホーム画面に追加」を押すこと。そうすればゲームが安全に保存される。</span
+          >最初のゲームの前に、共有 →「ホーム画面に追加」を押してください。そうすればゲームが安全に保存されます。</span
         >
       }
       <button

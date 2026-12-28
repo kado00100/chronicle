@@ -1,12 +1,12 @@
 <section class="paper sheet">
   <h1 class="heading">更新内容</h1>
-  <p class="current">使っている Chronicle は {{ notes.version }}。（更新内容は英語のまま）</p>
+  <p class="current">使っている Chronicle は {{ notes.version }} です。（更新内容は英語のままです）</p>
 
   @if (upcoming.value()?.length) {
     <section class="upcoming" aria-labelledby="upcoming-title">
       <h2 id="upcoming-title" class="heading">準備中の更新</h2>
       <p>
-        公開済みだが、この端末にはまだ入っていない。ゲームは1歩ごとに保存されるので、更新しても何も失わない。
+        公開済みですが、この端末にはまだ入っていません。ゲームは1歩ごとに保存されるので、更新しても何も失われません。
       </p>
       @if (update.ready() || !update.controlled) {
         <button type="button" class="btn confirm" (click)="update.reload()">今すぐ更新</button>
@@ -31,7 +31,7 @@
       <p class="status">更新内容を開いています……</p>
     } @else {
       <p class="status">
-        更新内容を読み込めなかった。
+        更新内容を読み込めませんでした。
         <a [href]="releases" target="_blank" rel="noopener">GitHub で読む ↗</a>
       </p>
     }

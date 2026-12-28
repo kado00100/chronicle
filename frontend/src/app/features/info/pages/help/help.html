@@ -20,7 +20,7 @@
           <div>
             <h2>インストール</h2>
             <p>
-              インストールすると、Chronicle は全画面で開き、オフラインでも動き、ゲームを安全に保存できる（Safari は、1週間ほど訪れないとウェブサイトのデータを消してしまう）。
+              インストールすると、Chronicle は全画面で開き、オフラインでも動き、ゲームを安全に保存できます（Safari は、1週間ほど訪れないとウェブサイトのデータを消してしまいます）。
             </p>
             @if (!installNote()) {
               <ng-container *ngTemplateOutlet="installState" />
@@ -41,15 +41,15 @@
 <!-- Whether this device can install Chronicle, and the way to do it. -->
 <ng-template #installState>
   @if (install.installed()) {
-    <p class="state">✓ この端末に Chronicle はインストール済み。</p>
+    <p class="state">✓ この端末に Chronicle はインストール済みです。</p>
   } @else if (install.canPrompt()) {
     <p class="state">
-      この端末に Chronicle をインストールする：全画面で開き、オフラインでも動き、ゲームを安全に保存できる。
+      この端末に Chronicle をインストールできます：全画面で開き、オフラインでも動き、ゲームを安全に保存できます。
     </p>
     <button type="button" class="btn confirm" (click)="install.prompt()">インストール</button>
   } @else if (install.apple) {
     <p class="state">
-      この端末に Chronicle をインストールするには、共有を押してから<em>「ホーム画面に追加」</em>を押す。最初のゲームの前に行うこと：インストールしたアプリは独自に保存データを持つ。
+      この端末に Chronicle をインストールするには、共有を押してから<em>「ホーム画面に追加」</em>を押します。最初のゲームの前に行ってください：インストールしたアプリは独自に保存データを持ちます。
     </p>
   }
 </ng-template>
@@ -83,7 +83,7 @@
       <!-- An action panel as on a location page (the storybook's own look, see StoryOutput). -->
       <span class="sample-panel" aria-hidden="true">
         <strong>アクション</strong>
-        <span>行ったらパネルを押す。</span>
+        <span>行ったらパネルを押してください。</span>
         <span class="go">›</span>
       </span>
     }

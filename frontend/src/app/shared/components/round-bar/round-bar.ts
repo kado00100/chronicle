@@ -41,7 +41,7 @@ export class RoundBar {
     label: slotLabel(i + 1),
   }));
   protected readonly label = computed(() => {
-    if (this.done() >= ROUNDS) return 'すべてのラウンドが終わった';
+    if (this.done() >= ROUNDS) return 'すべてのラウンドが終わりました';
     const { generation, round } = roundPosition(this.done() + 1);
     return `第${'一二三'[generation - 1] ?? generation}世代 ラウンド${round}`;
   });

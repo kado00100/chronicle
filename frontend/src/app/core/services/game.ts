@@ -29,8 +29,8 @@ export type ResumeResult = 'resumed' | 'none' | 'changed' | 'newer';
 
 /** What to tell the players when the saved game can't be continued. */
 export const NOT_RESUMED: Record<'changed' | 'newer', string> = {
-  changed: '保存したあと、更新で物語が変わった。',
-  newer: 'Chronicle の新しい版で保存されている。再読み込みして更新してから続けること。',
+  changed: '保存したあと、更新で物語が変わりました。',
+  newer: 'Chronicle の新しい版で保存されています。再読み込みして更新してから続けてください。',
 };
 
 /** How many choices can be undone. */

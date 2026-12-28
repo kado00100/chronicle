@@ -1,6 +1,6 @@
 <section class="paper sheet">
   @if (!link()) {
-    <p>得点計算はゲームの終わりに開く。</p>
+    <p>得点計算はゲームの終わりに開きます。</p>
     <a class="btn" routerLink="/play">物語に戻る</a>
   } @else if (phase() === 'entry') {
     <h1 class="heading">{{ t('UI/Scoring/ViewArea/Title', 'Score Entry') }}</h1>
@@ -39,7 +39,7 @@
         <section class="tie" aria-live="polite">
           <h2 class="heading">{{ t('UI/TieBreak/ViewArea/Title', 'Tie Breaker') }}</h2>
           <p class="question">
-            {{ names(tied()) }}が1位で並んでいる。傑作を完成させたのは誰か？
+            {{ names(tied()) }}が1位で並んでいます。傑作を完成させたのは誰ですか？
           </p>
           <div class="toggles">
             @for (p of tied(); track p.index) {
@@ -56,7 +56,7 @@
           </div>
 
           @if (needsUpgrades()) {
-            <p class="question">まだ同点――それぞれ屋敷の増築をいくつ持っているか？</p>
+            <p class="question">まだ同点――それぞれ屋敷の増築をいくつ持っていますか？</p>
             <table>
               <tbody>
                 @for (p of contenders(); track p.index) {
@@ -105,11 +105,11 @@
       }
     </ol>
     @if (result().familyWins) {
-      <p class="family">{{ family }}が勝利を分かち合う。</p>
+      <p class="family">{{ family }}が勝利を分かち合います。</p>
     }
     @if (game.error(); as error) {
       <p class="error" role="alert">
-        エンディングを開けなかった：{{ error }}
+        エンディングを開けませんでした：{{ error }}
         <a [href]="bugReport(error)" target="_blank" rel="noopener">このエラーを報告 ↗</a>
       </p>
     }

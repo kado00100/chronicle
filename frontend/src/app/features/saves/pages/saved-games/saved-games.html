@@ -2,7 +2,7 @@
   <h1 class="heading">保存したゲーム</h1>
 
   @if (loaded() && !items().length) {
-    <p class="empty">この端末に保存したゲームはない。</p>
+    <p class="empty">この端末に保存したゲームはありません。</p>
   }
   <ul class="games">
     @for (save of items(); track save.id) {

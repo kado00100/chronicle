@@ -92,7 +92,7 @@
       <footer class="ending">
         @if (game.newEnding(); as passage) {
           <p class="unlocked">
-            エンディング「<strong>{{ endingTitle(passage) }}</strong>」を解放した。
+            エンディング「<strong>{{ endingTitle(passage) }}</strong>」を解放しました。
           </p>
         }
         <p class="played">プレイ時間：{{ playTime() }}</p>
@@ -160,7 +160,7 @@
   </cr-modal>
 } @else if (game.error(); as error) {
   <section class="paper empty">
-    <p class="error" role="alert">物語帳を開けなかった：{{ error }}</p>
+    <p class="error" role="alert">物語帳を開けませんでした：{{ error }}</p>
     <a class="btn" routerLink="/">メインメニュー</a>
     <a [href]="bugReport(error)" target="_blank" rel="noopener">このエラーを報告 ↗</a>
   </section>
@@ -173,7 +173,7 @@
   </section>
 } @else {
   <section class="paper empty">
-    <p>進行中のゲームはない。</p>
+    <p>進行中のゲームはありません。</p>
     <a class="btn" routerLink="/">タイトルに戻る</a>
   </section>
 }
