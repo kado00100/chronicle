@@ -113,7 +113,18 @@ export class App {
   /** Decoded title-screen pictures, kept so the browser does not drop them. */
   private readonly keep: HTMLImageElement[] = [];
 
+  /** The address without its query: changes only when another screen opens. */
+  private readonly path = computed(() => this.url().split(/[?#]/)[0]);
+
   constructor() {
+    // Every screen starts at its top. The browser must not restore old positions by itself: it
+    // would do so whenever a dialog closes and takes its history entry away (see ModalStack),
+    // and drop the player into the middle of a new page.
+    history.scrollRestoration = 'manual';
+    effect(() => {
+      this.path();
+      window.scrollTo(0, 0);
+    });
     void this.library.load().then(() => {
       this.audio.preload('click');
       // The title screen's pictures, loaded and decoded once: returning to the menu then

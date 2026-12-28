@@ -111,11 +111,13 @@ export class Setup {
   protected go(step: Step): void {
     this.history.push(this.step());
     this.step.set(step);
+    window.scrollTo(0, 0);
   }
 
   protected back(): void {
     const prev = this.history.pop();
     if (prev) this.step.set(prev);
+    window.scrollTo(0, 0);
     if (prev === 'name' || prev === 'welcome')
       this.nameModel.set({ name: this.names()[this.current()] ?? '' });
   }

@@ -199,6 +199,12 @@ export class Play {
       });
     }
 
+    // A new page starts at its top; revealing more of the same page stays where it is.
+    effect(() => {
+      this.page();
+      window.scrollTo(0, 0);
+    });
+
     // A new page moves the focus to its title: screen readers announce the page, and the
     // keyboard starts from the top of it. Dialogs and the answer field keep theirs.
     afterRenderEffect(() => {
