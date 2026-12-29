@@ -139,7 +139,7 @@ const HELPER =
   /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
 /** Kana words a long run of kana can break before. */
 const KANA_WORD =
-  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうも])な[るっ]|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
+  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうもば])な[るっ]|(?<=ば)なら|(?<=ば)なり|はじめ|どん[など]|どう[しやも]|なぜ|なんと|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
 
 /** Helper verbs after て: 拝見させて|いただきたい, 知れ渡って|おります. */
 const AFTER_TE_MORE =
@@ -151,10 +151,15 @@ const AFTER_TE =
   /^(いただ|いた[^だすっ]|いる|いな[いかけ]|おいて|おいた|おく|おり|おらず|くださ|くれ|しまう|しまっ|しまい|もらう|もらっ|もらえ|もらい|ほしい|みせ)/;
 
 /** A noun with its particle, before a word written in kana: 村人たちは|ざわめいた. */
-const NOUN_PARTICLE = /([\u3400-\u9fff々ァ-ヶー]|たち|ども|こと|もの|それ|これ)[はがをにでともへ]$/;
+const NOUN_PARTICLE =
+  /([\u3400-\u9fff々ァ-ヶー]|たち|ども|こと|もの|それ|これ|[るたいう](?=に$))(?:[はがをにでともへ]|から)$/;
 /** Kana that starts a word of its own, not another particle, an ending or an auxiliary. */
 const KANA_CONTENT =
   /^(?!は|も|の|が|を|に|へ|と|から|まで|など|だ|で|し[かたてな]|さ[えせれね]|す|たれ|こそ|ほど|より|な[いかくけらるっり]|[らりるれろっんばせぬねむめ]|や(?!が)|あ[るっり]|い[るたいう]|お[りい]|き[たて]|く[るれ])[ぁ-ん]{3}/;
+
+/** Places inside a phrase that are seams by their letters alone, at the `|`. */
+const SET_TURN =
+  /(に\|(ついて|よって|とって|わたって|わたり|よれば|よると|かかわらず|すぎな|ちがいな)|[にと]\|(なって|なった|なっ|なりま)|[るたいな]\|(もので|ものと|ものを|ことに|ことが|ことを|ことは|ことで|ために|ための|ような|ように|ようで|ほうが|ときに|ときは)|ば\|(なりません|ならな))/;
 
 /** Words that never end a line: この|実験, こんな|時. */
 const STICKS = /(この|その|あの|どの|こんな|そんな|どんな|我が|わが)$/;
@@ -180,7 +185,7 @@ function splitLong(phrase: string): string[] {
   let end = 0;
   for (const { segment } of segmenter.segment(phrase)) words.add((end += segment.length));
   // The last bit of a sentence should not stand alone on a line.
-  const least = CLOSING.test(phrase.at(-1)!) ? 4 : 3;
+  const least = CLOSING.test(phrase.at(-1)!) && total < 7 ? 4 : 3;
   let best = -1;
   let bestScore = Infinity;
   for (let at = 1; at < phrase.length; at++) {
@@ -195,6 +200,16 @@ function splitLong(phrase: string): string[] {
       bracket ||
       // Before a helper verb the segmenter's word ends don't matter: it reads は|いた as はい|た.
       (left >= 3 && TE_FORM.test(before) && AFTER_TE.test(after)) ||
+      // Set turns after に and と, nouns like こと after a verb: 効果に|ついて, 隠れ蓑と|なって.
+      (left >= 2 && SET_TURN.test(before + '|' + after)) ||
+      // Two nouns, the second a common one of the game: 開始プレイヤー|マーカーは.
+      (total >= 8 &&
+        right >= 4 &&
+        /[\u3400-\u9fffァ-ヶー]$/.test(before) &&
+        !/[全各]$/.test(before) &&
+        /^(トークン|カード|マーカー|プレイヤー|タイル|トラック|キューブ|スペース|プログラム)/.test(
+          after,
+        )) ||
       // を ends its phrase wherever it stands: 影響力を|もって.
       (before.endsWith('を') && !/^([はば]|も(?!って)|こそ|[^ぁ-んァ-ヶー一-龥々])/.test(after)) ||
       (words.has(at) &&

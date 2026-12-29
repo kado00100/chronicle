@@ -70,6 +70,11 @@ describe('phraseBreak', () => {
     expect(seams('遂げると（その前の三人もまた同じであったが）、町は')[2]).toBe('三人もまた');
   });
 
+  it('breaks before set turns, never inside a katakana word', () => {
+    expect(seams('この件について、')).toEqual(['この件に', 'ついて、']);
+    expect(phraseBreak('トランシルヴァニアの')).toBe('トランシルヴァニアの');
+  });
+
   it('never leaves この at the end of a line', () => {
     expect(phraseBreak('この実験カードを取り出します。')).not.toContain('この\u200b');
   });
