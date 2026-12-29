@@ -185,7 +185,7 @@
   font-size: 1.3rem;
 }
 
-/* Picture beside the text; on narrow screens above it. */
+/* Picture beside the text. */
 .setup-event {
   display: flex;
   align-items: flex-start;
@@ -203,6 +203,17 @@
   width: 3rem;
   max-height: 4.5rem;
   object-fit: contain;
+}
+
+/* On a phone the text runs on under the picture instead of beside an empty column. */
+@media (max-width: 40rem) {
+  .setup-event {
+    display: flow-root;
+  }
+  .setup-image {
+    float: left;
+    margin: 0.25rem 0.75rem 0.25rem 0;
+  }
 }
 
 /* The page's first box sits right under its top edge. */

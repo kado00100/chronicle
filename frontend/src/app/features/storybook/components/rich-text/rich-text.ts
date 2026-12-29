@@ -3,7 +3,15 @@ import { parseMarkup } from '@chronicle/engine';
 
 type Span = ReturnType<typeof parseMarkup>[number];
 import { Library } from '../../../../core/services/library';
-import { bracketParts, fillArgs, phraseBreakAll } from '../../../../core/services/literals';
+import {
+  bracketParts,
+  fillArgs,
+  phraseBreakAll,
+  type TextRun,
+  trailingBrackets,
+} from '../../../../core/services/literals';
+
+type TextSpan = Extract<Span, { t: 'text' }>;
 
 /** Renders string-table markup: **bold**, *italic*, {icon:NAME}, {0} placeholders. */
 @Component({
@@ -20,11 +28,13 @@ export class RichText {
 
   /**
    * What follows an icon without a seam (punctuation; in Japanese the rest of the phrase, as in
-   * "{icon}トークンを") moves into the icon's span (`tail`), so it can't wrap away.
+   * "{icon}トークンを") moves into the icon's span (`tail`), so it can't wrap away. In the same
+   * way an opening bracket before an icon or before bold text moves into that span (`lead`),
+   * with the start of the bold text (`head`).
    */
   protected readonly spans = computed(() => {
     const translator = this.library.translator();
-    let spans: (Span & { tail?: Extract<Span, { t: 'text' }> })[] = parseMarkup(
+    let spans: (Span & { tail?: TextSpan; lead?: TextSpan; head?: string })[] = parseMarkup(
       fillArgs(this.text(), this.args() ?? [], translator),
     );
     if (translator) {
@@ -32,6 +42,19 @@ export class RichText {
         spans.map((s) => (s.t === 'text' ? s.text : s.t === 'newline' ? '\n' : null)),
       );
       spans = spans.map((s, i) => (s.t === 'text' ? { ...s, text: pieces[i]! } : s));
+      spans.forEach((span, i) => {
+        const next = spans[i + 1];
+        if (span.t !== 'text' || !next || next.t === 'newline') return;
+        const [text, brackets] = trailingBrackets(span.text);
+        if (!brackets) return;
+        const lead: TextSpan = { t: 'text', text: brackets, bold: span.bold, italic: span.italic };
+        spans[i] = { ...span, text };
+        if (next.t === 'icon') spans[i + 1] = { ...next, lead };
+        else {
+          const head = /^[^\u200b\s]{1,6}/.exec(next.text)?.[0] ?? '';
+          spans[i + 1] = { ...next, lead, head, text: next.text.slice(head.length) };
+        }
+      });
     }
     return spans.map((span, i) => {
       const next = spans[i + 1];
@@ -45,9 +68,9 @@ export class RichText {
     });
   });
 
-  /** The text of a span in runs; those with `keep` stay on one line. */
-  protected parts(index: number, text: string): { text: string; keep: boolean }[] {
-    if (!this.library.translator()) return [{ text, keep: false }];
+  /** The text of a span in runs; those with `hold` stay on one line. */
+  protected parts(index: number, text: string): TextRun[] {
+    if (!this.library.translator()) return [{ text, hold: '' }];
     const next = this.spans()[index + 1];
     return bracketParts(text, !next || next.t === 'newline');
   }

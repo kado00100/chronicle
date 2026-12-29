@@ -34,13 +34,26 @@ describe('phraseBreak', () => {
     expect(phraseBreak('どうかお許しいただきたい。')).not.toContain('お許し\u200bいただ');
   });
 
+  it('splits a long phrase before its helper verb, but not である', () => {
+    expect(seams('拝見させていただきたい')).toEqual(['拝見させて', 'いただきたい']);
+    expect(phraseBreak('見事なものであった。')).not.toContain('で\u200bあった');
+  });
+
   it('keeps a short bracketed name in one piece', () => {
     const text = phraseBreak('シナリオ箱から「いかがわしい取引」カードを取り出す。');
     expect(text).not.toContain('「\u200b');
     expect(bracketParts(text, true)).toEqual([
-      { text: 'シナリオ箱から\u200b', keep: false },
-      { text: '「いかがわしい取引」', keep: true },
-      { text: '\u200bカードを\u200b取り出す。', keep: false },
+      { text: 'シナリオ箱から\u200b', hold: '' },
+      { text: '「いかがわしい取引」', hold: 'phrase' },
+      { text: '\u200bカードを\u200b取り出す。', hold: '' },
+    ]);
+  });
+
+  it('holds an opening bracket to the first letter of a longer phrase', () => {
+    expect(bracketParts('香った。\u200b「聞くところによれば、\u200bあなたは', false)).toEqual([
+      { text: '香った。\u200b', hold: '' },
+      { text: '「聞', hold: 'head' },
+      { text: 'くところによれば、\u200bあなたは', hold: '' },
     ]);
   });
 

@@ -1,17 +1,34 @@
 @for (span of spans(); track $index) {
   @switch (span.t) {
     @case ('text') {
+      @if (span.lead; as lead) {
+        <span class="glue"
+          ><span [class.font-semibold]="lead.bold" [class.italic]="lead.italic">{{
+            lead.text
+          }}</span
+          ><span [class.font-semibold]="span.bold" [class.italic]="span.italic">{{
+            span.head
+          }}</span></span
+        >
+      }
       <span [class.font-semibold]="span.bold" [class.italic]="span.italic">
         @for (part of parts($index, span.text); track $index) {
-          <span [class.keep]="part.keep">{{ part.text }}</span>
+          <span [class.keep]="part.hold === 'phrase'" [class.glue]="part.hold === 'head'">{{
+            part.text
+          }}</span>
         }
       </span>
     }
     @case ('icon') {
       <!-- An icon keeps the punctuation after it on its line (no whitespace in between). -->
       @if (library.icon(span.name); as src) {
-        <span class="glue"
-          ><img
+        <span class="glue">
+          @if (span.lead; as lead) {
+            <span [class.font-semibold]="lead.bold" [class.italic]="lead.italic">{{
+              lead.text
+            }}</span>
+          }
+          <img
             class="icon"
             [src]="src"
             [alt]="iconLabel(span.name)"
@@ -24,8 +41,13 @@
           }
         </span>
       } @else {
-        <span class="glue"
-          ><span class="icon-label" [title]="span.name">{{ iconLabel(span.name) }}</span>
+        <span class="glue">
+          @if (span.lead; as lead) {
+            <span [class.font-semibold]="lead.bold" [class.italic]="lead.italic">{{
+              lead.text
+            }}</span>
+          }
+          <span class="icon-label" [title]="span.name">{{ iconLabel(span.name) }}</span>
           @if (span.tail; as tail) {
             <span [class.font-semibold]="tail.bold" [class.italic]="tail.italic">{{
               tail.text
