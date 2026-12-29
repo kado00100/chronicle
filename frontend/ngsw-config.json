@@ -11,7 +11,8 @@
           "/manifest.webmanifest",
           "/*.css",
           "/*.js",
-          "/content/assets/app-icon/**"
+          "/content/assets/app-icon/**",
+          "/media/*.woff2"
         ]
       }
     },
@@ -20,10 +21,7 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": [
-          "/media/**",
-          "/*.(svg|cur|jpg|jpeg|png|webp|avif|gif|otf|ttf|woff|woff2)"
-        ]
+        "files": ["/media/**", "/*.(svg|cur|jpg|jpeg|png|webp|avif|gif|otf|ttf|woff|woff2)"]
       }
     },
     {
@@ -40,19 +38,19 @@
           "/content/assets/manifest.json",
           "/content/assets/voices.json",
           "/content/assets/icons/**",
-          "/content/assets/ui/**"
+          "/content/assets/ui/**",
+          "/content/assets/setup/**",
+          "/content/assets/audio/music/**",
+          "/content/assets/audio/effects/**"
         ]
       }
     },
     {
-      "name": "pictures-and-sound",
+      "name": "voices",
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": [
-          "/content/assets/setup/**",
-          "/content/assets/audio/**"
-        ]
+        "files": ["/content/assets/audio/voice/**"]
       }
     }
   ]
