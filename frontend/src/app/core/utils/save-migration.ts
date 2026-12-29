@@ -8,13 +8,15 @@ import {
   type TextRole,
 } from '@chronicle/engine';
 import { SAVE_VERSION, type SavedGame, type UndoStep } from '../services/save-store';
+import { acceptChangedKinds } from './text-kinds';
 
 /**
  * A save read back: ready to continue, or why it can't be – the story changed in an update
  * (`changed`), or a newer version of the app wrote it (`newer`, e.g. an old cached app).
  */
 export type LoadedSave =
-  { status: 'ok'; save: SavedGame } | { status: 'changed' | 'newer'; problems: string[] };
+  | { status: 'ok'; save: SavedGame }
+  | { status: 'changed' | 'newer'; problems: string[] };
 
 /** Saves from before versioning (0.6.0 and earlier): several fields were added over time. */
 interface SaveV0 extends Omit<
@@ -82,7 +84,15 @@ export function migrateSave(raw: unknown, scenario: Scenario): LoadedSave | unde
   if (!isSave(raw)) return undefined;
   if ((raw.version ?? 0) > SAVE_VERSION)
     return { status: 'newer', problems: [`save format ${raw.version}`] };
-  const save = raw.version === SAVE_VERSION ? raw : fromV0(raw, scenario);
+  const current = raw.version === SAVE_VERSION ? raw : fromV0(raw, scenario);
+  const save: SavedGame = {
+    ...current,
+    snapshot: acceptChangedKinds(scenario, current.snapshot),
+    undo: current.undo.map((step) => ({
+      ...step,
+      snapshot: acceptChangedKinds(scenario, step.snapshot),
+    })),
+  };
 
   const problems = snapshotProblems(scenario, save.snapshot);
   if (problems.length) return { status: 'changed', problems };

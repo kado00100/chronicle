@@ -1032,7 +1032,7 @@
       {
        "t": "text",
        "key": "Hospital1.12",
-       "kind": "instruction"
+       "kind": "narrative"
       },
       {
        "t": "link",
@@ -1081,7 +1081,7 @@
       {
        "t": "text",
        "key": "Hospital1.15",
-       "kind": "instruction"
+       "kind": "narrative"
       },
       {
        "t": "link",
@@ -4032,7 +4032,7 @@
     {
      "t": "text",
      "key": "END-NoUniGood.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -7598,7 +7598,7 @@
       {
        "t": "text",
        "key": "Hospital2.4",
-       "kind": "instruction"
+       "kind": "narrative"
       },
       {
        "t": "link",
@@ -8130,7 +8130,7 @@
       {
        "t": "text",
        "key": "Hospital3.6",
-       "kind": "instruction"
+       "kind": "narrative"
       },
       {
        "t": "link",
@@ -11038,7 +11038,7 @@
     {
      "t": "text",
      "key": "Unicure.4",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "if",
@@ -11057,7 +11057,7 @@
         {
          "t": "text",
          "key": "Unicure.5",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -19079,7 +19079,7 @@
     {
      "t": "text",
      "key": "DetEffect4.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -20672,7 +20672,7 @@
     {
      "t": "text",
      "key": "DevEventCure.2",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "if",
@@ -20691,7 +20691,7 @@
         {
          "t": "text",
          "key": "DevEventCure.3",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -20714,7 +20714,7 @@
         {
          "t": "text",
          "key": "DevEventCure.4",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -27699,7 +27699,7 @@
         {
          "t": "text",
          "key": "Trigger35Points.6",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "br"
@@ -27728,7 +27728,7 @@
         {
          "t": "text",
          "key": "Trigger35Points.8",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "br"
@@ -28949,7 +28949,7 @@
     {
      "t": "text",
      "key": "HospitalVisitCheck.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -40698,7 +40698,7 @@
     {
      "t": "text",
      "key": "EradicateDisease.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "if",
@@ -40717,7 +40717,7 @@
         {
          "t": "text",
          "key": "EradicateDisease.4",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -40740,7 +40740,7 @@
         {
          "t": "text",
          "key": "EradicateDisease.5",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -40763,7 +40763,7 @@
         {
          "t": "text",
          "key": "EradicateDisease.6",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -40786,7 +40786,7 @@
         {
          "t": "text",
          "key": "EradicateDisease.7",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -49454,7 +49454,7 @@
         {
          "t": "text",
          "key": "UniEvent2-UltimateDisease.3",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "fn": "either",
@@ -49485,7 +49485,7 @@
         {
          "t": "text",
          "key": "UniEvent2-UltimateDisease.4",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "fn": "either",
@@ -49519,7 +49519,7 @@
         {
          "t": "text",
          "key": "UniEvent2-UltimateDisease.5",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "fn": "either",
@@ -49556,7 +49556,7 @@
         {
          "t": "text",
          "key": "UniEvent2-UltimateDisease.6",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "fn": "either",
@@ -49587,7 +49587,7 @@
         {
          "t": "text",
          "key": "UniEvent2-UltimateDisease.7",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "fn": "either",
@@ -52614,7 +52614,7 @@
     {
      "t": "text",
      "key": "Preface-TCOD.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -52622,7 +52622,7 @@
     {
      "t": "text",
      "key": "Preface-TCOD.6",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -58014,7 +58014,7 @@
         {
          "t": "text",
          "key": "SymposiumEvent2.3",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       },
@@ -58032,7 +58032,7 @@
         {
          "t": "text",
          "key": "SymposiumEvent2.4",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       },
@@ -58041,7 +58041,7 @@
         {
          "t": "text",
          "key": "SymposiumEvent2.5",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -58669,7 +58669,7 @@
     {
      "t": "text",
      "key": "EvilWolvesEventStart.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -60108,7 +60108,7 @@
     {
      "t": "text",
      "key": "TieredRewards1.2",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -61647,7 +61647,7 @@
     {
      "t": "text",
      "key": "OptiontoKillYes.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -62320,7 +62320,7 @@
     {
      "t": "text",
      "key": "GloomyWolvesIntro.6",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -69458,7 +69458,7 @@
     {
      "t": "text",
      "key": "END-UniGood.2",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -70791,7 +70791,7 @@
     {
      "t": "text",
      "key": "ProsperityWolvesIntro.6",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -70824,7 +70824,7 @@
     {
      "t": "text",
      "key": "ProsperityWolvesIntro.9",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"

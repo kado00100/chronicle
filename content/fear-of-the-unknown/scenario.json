@@ -2111,7 +2111,7 @@
         {
          "t": "text",
          "key": "S4Witch1.3",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "if",
@@ -2273,7 +2273,7 @@
         {
          "t": "text",
          "key": "S4Witch1.4",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "randomname"
@@ -2289,7 +2289,7 @@
         {
          "t": "text",
          "key": "S4Witch1.5",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "townname"
@@ -2345,7 +2345,7 @@
         {
          "t": "text",
          "key": "S4Witch1.10",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "if",
@@ -2507,7 +2507,7 @@
         {
          "t": "text",
          "key": "S4Witch1.11",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "randomname"
@@ -2523,7 +2523,7 @@
         {
          "t": "text",
          "key": "S4Witch1.12",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "townname"
@@ -2675,7 +2675,7 @@
         {
          "t": "text",
          "key": "S4Witch2.3",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "if",
@@ -2837,7 +2837,7 @@
         {
          "t": "text",
          "key": "S4Witch2.4",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "randomname"
@@ -2920,7 +2920,7 @@
         {
          "t": "text",
          "key": "S4Witch2.11",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "if",
@@ -3082,7 +3082,7 @@
         {
          "t": "text",
          "key": "S4Witch2.12",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "randomname"
@@ -3706,7 +3706,7 @@
       {
        "t": "text",
        "key": "Foreign.21",
-       "kind": "instruction"
+       "kind": "narrative"
       },
       {
        "t": "link",
@@ -4222,7 +4222,7 @@
       {
        "t": "text",
        "key": "Creature.11",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -4489,7 +4489,7 @@
     {
      "t": "text",
      "key": "ForeignIntro.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -6928,7 +6928,7 @@
       {
        "t": "text",
        "key": "Isolation.11",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -7309,7 +7309,7 @@
       {
        "t": "text",
        "key": "Tension.18",
-       "kind": "instruction"
+       "kind": "narrative"
       },
       {
        "t": "br"
@@ -9457,7 +9457,7 @@
     {
      "t": "text",
      "key": "S4GoodCreature.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -10377,7 +10377,7 @@
     {
      "t": "text",
      "key": "ThistenseBad.4",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -12380,7 +12380,7 @@
       {
        "t": "text",
        "key": "Tension2.16",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -12727,7 +12727,7 @@
       {
        "t": "text",
        "key": "Isolation2.11",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -13104,7 +13104,7 @@
       {
        "t": "text",
        "key": "Isolation3.8",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -13373,7 +13373,7 @@
       {
        "t": "text",
        "key": "Creature3.12",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -18009,7 +18009,7 @@
         {
          "t": "text",
          "key": "Witchres1.3",
-         "kind": "narrative",
+         "kind": "instruction",
          "args": [
           {
            "var": "wsuspect"
@@ -18915,7 +18915,7 @@
            {
             "t": "text",
             "key": "Witchres2.9",
-            "kind": "narrative",
+            "kind": "instruction",
             "args": [
              {
               "var": "wsuspect"
@@ -19067,7 +19067,7 @@
         {
          "t": "text",
          "key": "Witchres3.5",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       },
@@ -19185,7 +19185,7 @@
            {
             "t": "text",
             "key": "Witchres3.10",
-            "kind": "narrative",
+            "kind": "instruction",
             "args": [
              {
               "var": "wsuspect"
@@ -21291,7 +21291,7 @@
     {
      "t": "text",
      "key": "ConsequencesTense.4",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "if",
@@ -27987,7 +27987,7 @@
     {
      "t": "text",
      "key": "WitchIntro2.6",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "if",
@@ -28029,7 +28029,7 @@
     {
      "t": "text",
      "key": "WitchIntro2.8",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -28461,7 +28461,7 @@
     {
      "t": "text",
      "key": "WallEvent1.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -28808,7 +28808,7 @@
       {
        "t": "text",
        "key": "Tension3.14",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -35287,7 +35287,7 @@
     {
      "t": "text",
      "key": "BusinessMeet.2",
-     "kind": "narrative",
+     "kind": "instruction",
      "args": [
       {
        "fn": "either",
@@ -38701,7 +38701,7 @@
         {
          "t": "text",
          "key": "S4CompareTotals.4",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       },
@@ -38726,7 +38726,7 @@
         {
          "t": "text",
          "key": "S4CompareTotals.5",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       },
@@ -39997,7 +39997,7 @@
       {
        "t": "text",
        "key": "Creature2.14",
-       "kind": "instruction"
+       "kind": "narrative"
       }
      ]
     },
@@ -44409,7 +44409,7 @@
     {
      "t": "text",
      "key": "35Fortune.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -44431,7 +44431,7 @@
     {
      "t": "text",
      "key": "35Fortune.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -44565,7 +44565,7 @@
     {
      "t": "text",
      "key": "35Misfortune.3",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -44587,7 +44587,7 @@
     {
      "t": "text",
      "key": "35Misfortune.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -57560,7 +57560,7 @@
     {
      "t": "text",
      "key": "TensionSetting.2",
-     "kind": "narrative",
+     "kind": "instruction",
      "args": [
       {
        "var": "townname"
@@ -58782,7 +58782,7 @@
         {
          "t": "text",
          "key": "PrivateCountCure.5",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "br"
@@ -59690,7 +59690,7 @@
         {
          "t": "text",
          "key": "LibCountBlessing.5",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "br"
@@ -64108,7 +64108,7 @@
     {
      "t": "text",
      "key": "EndtotheCount.4",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -64116,7 +64116,7 @@
     {
      "t": "text",
      "key": "EndtotheCount.5",
-     "kind": "narrative"
+     "kind": "instruction"
     },
     {
      "t": "br"
@@ -64368,7 +64368,7 @@
         {
          "t": "text",
          "key": "PrivatetoJail.3",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       },
@@ -75620,7 +75620,7 @@
         {
          "t": "text",
          "key": "AsylumInterviewBegin.3",
-         "kind": "narrative"
+         "kind": "instruction"
         }
        ]
       }
@@ -78540,7 +78540,7 @@
         {
          "t": "text",
          "key": "CountTestResults.4",
-         "kind": "narrative"
+         "kind": "instruction"
         },
         {
          "t": "br"

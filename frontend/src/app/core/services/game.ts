@@ -18,6 +18,7 @@ import { boxOnly, revealPlainContinues, takeBoxesTogether } from '../utils/auto-
 import { ROUNDS, roundPosition, roundsAfter } from '../utils/rounds';
 import { migrateSave } from '../utils/save-migration';
 import { titleKey } from '../utils/story-output';
+import { withTextKinds } from '../utils/text-kinds';
 import { newSaveId, SAVE_VERSION, SaveStore, type GameSetup, type UndoStep } from './save-store';
 import { Settings } from './settings';
 
@@ -288,7 +289,7 @@ export class Game {
       const view = { ...taken.view, output: [...taken.carried, ...taken.view.output] };
       this.error.set(undefined);
       // The engine reuses its output tree; hand the UI a copy so signals see a change.
-      this.view.set({ ...view, output: structuredClone(view.output) });
+      this.view.set({ ...view, output: withTextKinds(view.output) });
       this.shownAt = performance.now();
       this.visit.set(story.history.length);
       const endOfRound = this.content()?.extras.endOfRound ?? {};
