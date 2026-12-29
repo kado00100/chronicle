@@ -45,16 +45,25 @@ describe('phraseBreak', () => {
     expect(bracketParts(text, true)).toEqual([
       { text: 'シナリオ箱から\u200b', hold: '' },
       { text: '「いかがわしい取引」', hold: 'phrase' },
-      { text: '\u200bカードを\u200b取り出す。', hold: '' },
+      { text: '\u200bカードを\u200b取り出', hold: '' },
+      { text: 'す。', hold: 'head' },
     ]);
   });
 
   it('holds an opening bracket to the first letter of a longer phrase', () => {
     expect(bracketParts('香った。\u200b「聞くところによれば、\u200bあなたは', false)).toEqual([
-      { text: '香った。\u200b', hold: '' },
+      { text: '香っ', hold: '' },
+      { text: 'た。', hold: 'head' },
+      { text: '\u200b', hold: '' },
       { text: '「聞', hold: 'head' },
-      { text: 'くところによれば、\u200bあなたは', hold: '' },
+      { text: 'くところによれ', hold: '' },
+      { text: 'ば、', hold: 'head' },
+      { text: '\u200bあなたは', hold: '' },
     ]);
+  });
+
+  it('never leaves この at the end of a line', () => {
+    expect(phraseBreak('この実験カードを取り出します。')).not.toContain('この\u200b');
   });
 
   it('leaves other languages alone', () => {

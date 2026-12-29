@@ -125,6 +125,12 @@ body {
       0 0.5rem 1.5rem rgb(0 0 0 / 0.45);
     padding: 1.5rem 1.25rem;
   }
+  /* Phones: every letter more on a line saves lines. */
+  @media (max-width: 30rem) {
+    .paper {
+      padding-inline: 0.9rem;
+    }
+  }
 
   /* The original's buttons: metal-framed plates, coloured by what they do – brown moves on or
      back (Continue, Back, Cancel, the main menu), green confirms a dialog (OK, Accept), red

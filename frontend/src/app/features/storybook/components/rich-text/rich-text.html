@@ -18,6 +18,16 @@
           }}</span>
         }
       </span>
+      @if (span.trail; as trail) {
+        <span class="glue"
+          ><span [class.font-semibold]="span.bold" [class.italic]="span.italic">{{
+            trail.letter
+          }}</span
+          ><span [class.font-semibold]="trail.marks.bold" [class.italic]="trail.marks.italic">{{
+            trail.marks.text
+          }}</span></span
+        >
+      }
     }
     @case ('icon') {
       <!-- An icon keeps the punctuation after it on its line (no whitespace in between). -->

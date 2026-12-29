@@ -6,12 +6,19 @@ import { Library } from '../../../../core/services/library';
 import {
   bracketParts,
   fillArgs,
+  leadingMarks,
   phraseBreakAll,
   type TextRun,
   trailingBrackets,
 } from '../../../../core/services/literals';
 
 type TextSpan = Extract<Span, { t: 'text' }>;
+
+/** The last letter of a text and the closing marks after it, which are styled differently. */
+interface Trail {
+  letter: string;
+  marks: TextSpan;
+}
 
 /** Renders string-table markup: **bold**, *italic*, {icon:NAME}, {0} placeholders. */
 @Component({
@@ -30,18 +37,28 @@ export class RichText {
    * What follows an icon without a seam (punctuation; in Japanese the rest of the phrase, as in
    * "{icon}トークンを") moves into the icon's span (`tail`), so it can't wrap away. In the same
    * way an opening bracket before an icon or before bold text moves into that span (`lead`),
-   * with the start of the bold text (`head`).
+   * with the start of the bold text (`head`), and closing marks after bold text move to its
+   * last letter (`trail`).
    */
   protected readonly spans = computed(() => {
     const translator = this.library.translator();
-    let spans: (Span & { tail?: TextSpan; lead?: TextSpan; head?: string })[] = parseMarkup(
-      fillArgs(this.text(), this.args() ?? [], translator),
-    );
+    let spans: (Span & { tail?: TextSpan; lead?: TextSpan; head?: string; trail?: Trail })[] =
+      parseMarkup(fillArgs(this.text(), this.args() ?? [], translator));
     if (translator) {
       const pieces = phraseBreakAll(
         spans.map((s) => (s.t === 'text' ? s.text : s.t === 'newline' ? '\n' : null)),
       );
       spans = spans.map((s, i) => (s.t === 'text' ? { ...s, text: pieces[i]! } : s));
+      spans.forEach((span, i) => {
+        const next = spans[i + 1];
+        if (span.t !== 'text' || next?.t !== 'text') return;
+        const [marks, rest] = leadingMarks(next.text);
+        const letter = [...span.text].at(-1);
+        if (!marks || !letter || letter === '\u200b') return;
+        const trail = { letter, marks: { ...next, text: marks } };
+        spans[i] = { ...span, text: span.text.slice(0, -letter.length), trail };
+        spans[i + 1] = { ...next, text: rest };
+      });
       spans.forEach((span, i) => {
         const next = spans[i + 1];
         if (span.t !== 'text' || !next || next.t === 'newline') return;

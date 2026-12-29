@@ -9073,7 +9073,7 @@
     {
      "t": "text",
      "key": "ResistSides.2",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -12707,7 +12707,7 @@
         {
          "t": "text",
          "key": "WarningEvent.6",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -12730,7 +12730,7 @@
         {
          "t": "text",
          "key": "WarningEvent.7",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -12753,7 +12753,7 @@
         {
          "t": "text",
          "key": "WarningEvent.8",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -12776,7 +12776,7 @@
         {
          "t": "text",
          "key": "WarningEvent.9",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -15598,7 +15598,7 @@
     {
      "t": "text",
      "key": "TimeTravelintro1.6",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -15957,7 +15957,7 @@
     {
      "t": "text",
      "key": "Blame1c.4",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -15968,7 +15968,7 @@
     {
      "t": "text",
      "key": "Blame1c.5",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -19877,7 +19877,7 @@
         {
          "t": "text",
          "key": "ParadoxEvent.2",
-         "kind": "instruction"
+         "kind": "narrative"
         },
         {
          "t": "br"
@@ -25263,7 +25263,7 @@
     {
      "t": "text",
      "key": "CostStick1.2",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -28675,7 +28675,7 @@
     {
      "t": "text",
      "key": "TownHallOpposite.3",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -31155,7 +31155,7 @@
         {
          "t": "text",
          "key": "ParadoxTimeRandom.25",
-         "kind": "instruction"
+         "kind": "narrative"
         },
         {
          "t": "br"
@@ -31217,7 +31217,7 @@
         {
          "t": "text",
          "key": "ParadoxTimeRandom.29",
-         "kind": "instruction"
+         "kind": "narrative"
         },
         {
          "t": "br"
@@ -34862,7 +34862,7 @@
     {
      "t": "text",
      "key": "CommemorativeMAIN.4",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -35889,7 +35889,7 @@
     {
      "t": "text",
      "key": "DuelRules1.2",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -36949,7 +36949,7 @@
         {
          "t": "text",
          "key": "DuelResolution1b.8",
-         "kind": "instruction"
+         "kind": "narrative"
         },
         {
          "t": "br"
@@ -38624,7 +38624,7 @@
         {
          "t": "text",
          "key": "TimeEnd2b.6",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -39368,7 +39368,7 @@
     {
      "t": "text",
      "key": "MonumentVote.5",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -39379,7 +39379,7 @@
     {
      "t": "text",
      "key": "MonumentVote.6",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -43560,7 +43560,7 @@
      {
       "t": "text",
       "key": "MonuA.5",
-      "kind": "instruction"
+      "kind": "narrative"
      },
      {
       "t": "br"
@@ -43772,7 +43772,7 @@
      {
       "t": "text",
       "key": "MonuB.5",
-      "kind": "instruction"
+      "kind": "narrative"
      },
      {
       "t": "br"
@@ -43891,7 +43891,7 @@
     {
      "t": "text",
      "key": "MonuRes.6",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -44627,7 +44627,7 @@
      {
       "t": "text",
       "key": "MonuC.5",
-      "kind": "instruction"
+      "kind": "narrative"
      },
      {
       "t": "br"
@@ -44839,7 +44839,7 @@
      {
       "t": "text",
       "key": "MonuD.5",
-      "kind": "instruction"
+      "kind": "narrative"
      },
      {
       "t": "br"
@@ -44995,7 +44995,7 @@
      {
       "t": "text",
       "key": "MonuE.5",
-      "kind": "instruction"
+      "kind": "narrative"
      },
      {
       "t": "br"
@@ -45775,7 +45775,7 @@
     {
      "t": "text",
      "key": "PeacetoRebuild.3",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "if",
@@ -45794,7 +45794,7 @@
         {
          "t": "text",
          "key": "PeacetoRebuild.4",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       },
@@ -45812,7 +45812,7 @@
         {
          "t": "text",
          "key": "PeacetoRebuild.5",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       },
@@ -45821,7 +45821,7 @@
         {
          "t": "text",
          "key": "PeacetoRebuild.6",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -48304,7 +48304,7 @@
     {
      "t": "text",
      "key": "ATOW-End4.4",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -48315,7 +48315,7 @@
     {
      "t": "text",
      "key": "ATOW-End4.5",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -48337,7 +48337,7 @@
     {
      "t": "text",
      "key": "ATOW-End4.7",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -48370,7 +48370,7 @@
     {
      "t": "text",
      "key": "ATOW-End4.10",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -48555,7 +48555,7 @@
         {
          "t": "text",
          "key": "ATOW-End5.9",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       },
@@ -48564,7 +48564,7 @@
         {
          "t": "text",
          "key": "ATOW-End5.10",
-         "kind": "instruction"
+         "kind": "narrative"
         }
        ]
       }
@@ -48674,7 +48674,7 @@
     {
      "t": "text",
      "key": "ATOW-End5.17",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"
@@ -55381,7 +55381,7 @@
     {
      "t": "text",
      "key": "Reign3.4",
-     "kind": "instruction"
+     "kind": "narrative"
     },
     {
      "t": "br"

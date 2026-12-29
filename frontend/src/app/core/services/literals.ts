@@ -139,11 +139,14 @@ const HELPER =
   /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
 /** Kana words a long run of kana can break before. */
 const KANA_WORD =
-  /^(こと|もの|とき|ところ|ため|よう|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|でき|なる|なっ|くれ|おく|いく|くる|そう|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|まで|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる)/;
+  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうも])な[るっ]|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|もって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
 
 /** Helper verbs after て: 拝見させて|いただきたい, 知れ渡って|おります. */
 const AFTER_TE =
   /^(いただ|頂|おり|おっ|くださ|下さ|ほし|もら|しま|いる|いた|いな|いっ|いく|いき|くれ|くる|きた|おく|おい|ある|あっ|みせ|みる|みた|やる|やっ|やろ)/;
+
+/** Words that never end a line: この|実験, こんな|時. */
+const STICKS = /(この|その|あの|どの|こんな|そんな|どんな|我が|わが)$/;
 
 /** である is one word: もので|あった would tear it. */
 const COPULA = /であ.?$/;
@@ -152,7 +155,7 @@ const COPULA = /であ.?$/;
 const widthOf = (s: string) => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 0x250 ? 0.5 : 1), 0);
 
 /** Phrases wider than this are split where they can be. */
-const LONG = 8;
+const LONG = 5;
 
 /**
  * Splits a phrase that would leave much of a phone's line empty at its best inner seam: the
@@ -173,19 +176,21 @@ function splitLong(phrase: string): string[] {
     const seam =
       bracket ||
       (left >= 2 &&
-        right >= 4 &&
+        right >= (KANJI.test(segment[0]!) ? 3 : 4) &&
+        !STICKS.test(phrase.slice(0, at)) &&
         !OPENING.test(previous) &&
-        ((left >= (total > 10 ? 2 : 4) &&
+        ((left >= 2 &&
           KANA_WORD.test(phrase.slice(at)) &&
-          !/([でか]|[こそあど]の)$/.test(phrase.slice(0, at))) ||
+          !(/^い[るたな]/.test(segment) && !/[てでにがはも]$/.test(previous)) &&
+          !/[でか]$/.test(previous)) ||
           (left >= 3 &&
             /[てで]$/.test(previous) &&
             AFTER_TE.test(phrase.slice(at)) &&
             !COPULA.test(phrase.slice(0, at + 2))) ||
           (/[、。！？]\s*$/.test(phrase.slice(0, at)) && !/^\s/.test(segment)) ||
-          (left >= 4 &&
-            /[はがをにともでてば]$/.test(previous) &&
-            (KANJI.test(segment) || KATAKANA.test(segment) || LATIN.test(segment)))));
+          (left >= 2 &&
+            /[はがをにともでてばのな]$/.test(previous) &&
+            (KANJI.test(segment[0]!) || KATAKANA.test(segment[0]!) || LATIN.test(segment[0]!)))));
     const score = bracket ? -1 : Math.abs(left - right);
     if (seam && score < bestScore) {
       best = at;
@@ -316,8 +321,9 @@ export function phraseBreakAll(broken: readonly (string | null)[]): (string | nu
   return out;
 }
 
-/** Opening brackets and the first letter after them. */
-const BRACKET_HEAD = /([「『（【〔〈《([]+(?:[^\u200b\p{L}\p{N}]{0,3}[\p{L}\p{N}])?)/u;
+/** Opening brackets with the first letter after them, closing marks with the letter before. */
+const HELD =
+  /([「『（【〔〈《([]+(?:[^\u200b\p{L}\p{N}]{0,3}[\p{L}\p{N}])?[、。，．！？」』）】〕〉》…]*|[\p{L}\p{N}][、。，．！？」』）】〕〉》…]+)/u;
 
 /** A run of text: on one line as a whole box (`phrase`), as part of its line (`head`), or free. */
 export interface TextRun {
@@ -326,9 +332,10 @@ export interface TextRun {
 }
 
 /**
- * The runs of a {@link phraseBreakAll} piece. Safari breaks after an opening bracket, even with
- * `keep-all` and a word joiner, so a bracket must be held to what it opens by the markup: a
- * short phrase that starts with one stays whole, of any other the bracket and the first letter.
+ * The runs of a {@link phraseBreakAll} piece. Safari breaks next to punctuation – after an
+ * opening bracket, before a full stop –, even with
+ * `keep-all` and a word joiner, so the markup must hold a mark to its letter: a short phrase
+ * that starts with a bracket stays whole, of any other the bracket and the first letter.
  * `last`: nothing follows this piece on its line.
  */
 export function bracketParts(piece: string, last: boolean): TextRun[] {
@@ -345,13 +352,19 @@ export function bracketParts(piece: string, last: boolean): TextRun[] {
     if (i > 0 && (seamAfter || last) && OPENING.test(phrase[0] ?? '') && widthOf(phrase) <= 11)
       runs.push({ text: phrase, hold: 'phrase' });
     else
-      phrase.split(BRACKET_HEAD).forEach((text, k) => {
+      phrase.split(HELD).forEach((text, k) => {
         if (k % 2) runs.push({ text, hold: 'head' });
         else free(text);
       });
     if (seamAfter) free(ZWSP);
   });
   return runs;
+}
+
+/** Splits closing marks off the start of a text: they belong to what stands before it. */
+export function leadingMarks(text: string): [string, string] {
+  const marks = /^[、。，．！？」』）】〕〉》…]+/.exec(text)?.[0] ?? '';
+  return [marks, text.slice(marks.length)];
 }
 
 /** Splits the opening brackets off the end of a text: they belong to what follows it. */

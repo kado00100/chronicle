@@ -11,6 +11,11 @@ main {
   padding: 1.25rem 1rem 0.75rem;
   box-sizing: border-box;
 }
+@media (max-width: 30rem) {
+  main {
+    padding-inline: 0.4rem;
+  }
+}
 /* Over every page, dialogs excepted: reloading is safe, the game is saved after every step. */
 .update {
   position: fixed;
