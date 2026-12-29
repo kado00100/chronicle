@@ -283,6 +283,17 @@
   color: var(--color-accent-text);
 }
 
+/* Phones: the arrow takes less of the line. */
+@media (max-width: 30rem) {
+  .panel {
+    padding-inline: 0.7rem 1.25rem;
+  }
+  .go {
+    right: 0.35rem;
+    font-size: 1.5rem;
+  }
+}
+
 .panel.done {
   opacity: 0.55;
 }

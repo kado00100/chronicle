@@ -1032,7 +1032,7 @@
       {
        "t": "text",
        "key": "Hospital1.12",
-       "kind": "narrative"
+       "kind": "instruction"
       },
       {
        "t": "link",
@@ -1081,7 +1081,7 @@
       {
        "t": "text",
        "key": "Hospital1.15",
-       "kind": "narrative"
+       "kind": "instruction"
       },
       {
        "t": "link",
@@ -7598,7 +7598,7 @@
       {
        "t": "text",
        "key": "Hospital2.4",
-       "kind": "narrative"
+       "kind": "instruction"
       },
       {
        "t": "link",
@@ -8130,7 +8130,7 @@
       {
        "t": "text",
        "key": "Hospital3.6",
-       "kind": "narrative"
+       "kind": "instruction"
       },
       {
        "t": "link",

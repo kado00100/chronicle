@@ -3706,7 +3706,7 @@
       {
        "t": "text",
        "key": "Foreign.21",
-       "kind": "narrative"
+       "kind": "instruction"
       },
       {
        "t": "link",
@@ -4222,7 +4222,7 @@
       {
        "t": "text",
        "key": "Creature.11",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -6928,7 +6928,7 @@
       {
        "t": "text",
        "key": "Isolation.11",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -7309,7 +7309,7 @@
       {
        "t": "text",
        "key": "Tension.18",
-       "kind": "narrative"
+       "kind": "instruction"
       },
       {
        "t": "br"
@@ -12380,7 +12380,7 @@
       {
        "t": "text",
        "key": "Tension2.16",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -12727,7 +12727,7 @@
       {
        "t": "text",
        "key": "Isolation2.11",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -13104,7 +13104,7 @@
       {
        "t": "text",
        "key": "Isolation3.8",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -13373,7 +13373,7 @@
       {
        "t": "text",
        "key": "Creature3.12",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -28808,7 +28808,7 @@
       {
        "t": "text",
        "key": "Tension3.14",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
@@ -39997,7 +39997,7 @@
       {
        "t": "text",
        "key": "Creature2.14",
-       "kind": "narrative"
+       "kind": "instruction"
       }
      ]
     },
