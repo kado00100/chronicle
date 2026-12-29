@@ -1,3 +1,9 @@
+/* Bold stands out by colour too; where the whole text has a colour of its own (headings,
+   buttons, links, commands) it keeps that one: see --bold-ink. */
+.font-semibold {
+  font-weight: 700;
+  color: var(--bold-ink, var(--color-strong));
+}
 .glue {
   white-space: nowrap;
 }

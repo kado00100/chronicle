@@ -55,6 +55,10 @@
   font-variant-numeric: tabular-nums;
 }
 /* Focused on every new page, for screen readers; not a control, so no ring. */
+.title,
+.handover {
+  --bold-ink: currentColor;
+}
 .title:focus {
   outline: none;
 }

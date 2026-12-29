@@ -25,6 +25,8 @@
   --color-on-accent: #f8f0e1;
   /* The accent as text on the paper (lighter on dark paper). */
   --color-accent-text: #7b2d26;
+  /* Bold words: a colour of their own, as weight alone hardly shows in Japanese type. */
+  --color-strong: #864400;
   --color-link: #7b2d26;
   --color-link-hover: #a63c32;
   --color-error: #a32020;
@@ -67,6 +69,7 @@
   --color-heading: #e6b48f;
   --color-muted: #ab9b84;
   --color-rule: #5c4c3c;
+  --color-strong: #ffcf6b;
   --color-link: #e7a184;
   --color-link-hover: #f4c0a8;
   --color-error: #ff8f80;
@@ -128,6 +131,7 @@ body {
      destroys something (Delete). Drawn as a 9-slice border image so they fit any width.
      Hover lights them up like the original's highlight plate; pressing sinks them in. */
   .btn {
+    --bold-ink: currentColor;
     position: relative;
     isolation: isolate;
     display: inline-flex;

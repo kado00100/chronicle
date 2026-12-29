@@ -14,6 +14,16 @@
 .setup-continue {
   font-family: var(--font-rules);
 }
+.command,
+.title,
+.story-link,
+.used-link,
+.panel-link,
+.panel-title,
+.block.hubTitle,
+.block.heading {
+  --bold-ink: currentColor;
+}
 .instruction {
   font-size: 0.94em;
   line-height: 1.75;
