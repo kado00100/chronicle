@@ -62,6 +62,10 @@ describe('phraseBreak', () => {
     ]);
   });
 
+  it('breaks after a particle before a word in kana', () => {
+    expect(seams('村人たちはざわめいた。')).toEqual(['村人たちは', 'ざわめいた。']);
+  });
+
   it('never leaves この at the end of a line', () => {
     expect(phraseBreak('この実験カードを取り出します。')).not.toContain('この\u200b');
   });

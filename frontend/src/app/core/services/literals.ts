@@ -145,6 +145,12 @@ const KANA_WORD =
 const AFTER_TE =
   /^(いただ|頂|おり|おっ|くださ|下さ|ほし|もら|しま|いる|いた|いな|いっ|いく|いき|くれ|くる|きた|おく|おい|ある|あっ|みせ|みる|みた|やる|やっ|やろ)/;
 
+/** A noun with its particle, before a word written in kana: 村人たちは|ざわめいた. */
+const NOUN_PARTICLE = /([\u3400-\u9fff々ァ-ヶー]|たち|ども|こと|もの|それ|これ)[はがをにでともへ]$/;
+/** Kana that starts a word of its own, not another particle, an ending or an auxiliary. */
+const KANA_CONTENT =
+  /^(?!は|も|の|が|を|に|へ|と|から|まで|など|だ|で|し[かたてな]|さ[えせれね]|す|たれ|こそ|ほど|より|な[いかくけらるっり]|[らりるれろっんばせぬねむめ]|や(?!が)|あ[るっり]|い[るたいう]|お[りい]|き[たて]|く[るれ])[ぁ-ん]{3}/;
+
 /** Words that never end a line: この|実験, こんな|時. */
 const STICKS = /(この|その|あの|どの|こんな|そんな|どんな|我が|わが)$/;
 
@@ -188,6 +194,9 @@ function splitLong(phrase: string): string[] {
             AFTER_TE.test(phrase.slice(at)) &&
             !COPULA.test(phrase.slice(0, at + 2))) ||
           (/[、。！？]\s*$/.test(phrase.slice(0, at)) && !/^\s/.test(segment)) ||
+          (NOUN_PARTICLE.test(phrase.slice(0, at)) &&
+            !(previous === 'で' && /^[あい]/.test(segment)) &&
+            KANA_CONTENT.test(phrase.slice(at))) ||
           (left >= 2 &&
             /[はがをにともでてばのな]$/.test(previous) &&
             (KANJI.test(segment[0]!) || KATAKANA.test(segment[0]!) || LATIN.test(segment[0]!)))));
