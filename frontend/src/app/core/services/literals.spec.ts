@@ -66,6 +66,10 @@ describe('phraseBreak', () => {
     expect(seams('村人たちはざわめいた。')).toEqual(['村人たちは', 'ざわめいた。']);
   });
 
+  it('breaks a long aside in brackets like any other text', () => {
+    expect(seams('遂げると（その前の三人もまた同じであったが）、町は')[2]).toBe('三人もまた');
+  });
+
   it('never leaves この at the end of a line', () => {
     expect(phraseBreak('この実験カードを取り出します。')).not.toContain('この\u200b');
   });

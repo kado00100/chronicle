@@ -128,7 +128,7 @@ const ZWSP = '\u200b';
 const ATTACHED = /^[「『（]?(この|その|あの|どの|ある|ここ|もう|こんな|そんな|どんな|我が|わが)$/;
 /** Such a word left at the end of the phrase before: 私はこの|部屋. */
 const TRAILING =
-  /^(.*[はがをにでとものへ])((?:この|その|あの|どの|こんな|そんな|どんな|我が|わが))$/;
+  /^(.*[はがをにでとものへ]|.*[^そどこあ](?=この)|.*[^こ](?=その))((?:この|その|あの|どの|こんな|そんな|どんな|我が|わが))$/;
 /** First halves of set phrases and compound verbs in kana: それ|以上, 目の|前, やり|遂げた. */
 const FIRST_HALF =
   /(それ|これ|目の|手の|(^|[^\u3040-\u309f])(やり|かき|のぞき|うろつき|ふり|つかみ|もぎ|ねじ|しがみ|よじ)|変わり|乗っ|させ)$/;
@@ -139,11 +139,16 @@ const HELPER =
   /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
 /** Kana words a long run of kana can break before. */
 const KANA_WORD =
-  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうも])な[るっ]|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|もって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
+  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうも])な[るっ]|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
 
 /** Helper verbs after て: 拝見させて|いただきたい, 知れ渡って|おります. */
-const AFTER_TE =
+const AFTER_TE_MORE =
   /^(いただ|頂|おり|おっ|くださ|下さ|ほし|もら|しま|いる|いた|いな|いっ|いく|いき|くれ|くる|きた|おく|おい|ある|あっ|みせ|みる|みた|やる|やっ|やろ)/;
+/** The end of a て form, also with は or も: 上げては|いた. */
+const TE_FORM = /[\u3040-\u309f\u3400-\u9fff][てで][はも]?$/;
+/** The helper verbs that are clear by their first letters. */
+const AFTER_TE =
+  /^(いただ|いた[^だすっ]|いる|いな[いかけ]|おいて|おいた|おく|おり|おらず|くださ|くれ|しまう|しまっ|しまい|もらう|もらっ|もらえ|もらい|ほしい|みせ)/;
 
 /** A noun with its particle, before a word written in kana: 村人たちは|ざわめいた. */
 const NOUN_PARTICLE = /([\u3400-\u9fff々ァ-ヶー]|たち|ども|こと|もの|それ|これ)[はがをにでともへ]$/;
@@ -171,42 +176,45 @@ function splitLong(phrase: string): string[] {
   const total = widthOf(phrase);
   // A short aside in brackets reads best in one piece.
   if (total <= (OPENING.test(phrase[0] ?? '') ? 11 : LONG) || !segmenter) return [phrase];
+  const words = new Set<number>();
+  let end = 0;
+  for (const { segment } of segmenter.segment(phrase)) words.add((end += segment.length));
+  // The last bit of a sentence should not stand alone on a line.
+  const least = CLOSING.test(phrase.at(-1)!) ? 4 : 3;
   let best = -1;
   let bestScore = Infinity;
-  let at = 0;
-  let previous = '';
-  for (const { segment } of segmenter.segment(phrase)) {
-    const left = widthOf(phrase.slice(0, at));
+  for (let at = 1; at < phrase.length; at++) {
+    const before = phrase.slice(0, at);
+    const after = phrase.slice(at);
+    const left = widthOf(before);
     const right = total - left;
-    const bracket = segment[0] === '（' && left >= 2;
+    const bracket = after[0] === '（' && left >= 2;
+    if (!bracket && !(left >= 2 && right >= (KANJI.test(after[0]!) ? 3 : least))) continue;
+    if (OPENING.test(before.at(-1)!) || STICKS.test(before) || CLOSING.test(after[0]!)) continue;
     const seam =
       bracket ||
-      (left >= 2 &&
-        right >= (KANJI.test(segment[0]!) ? 3 : 4) &&
-        !STICKS.test(phrase.slice(0, at)) &&
-        !OPENING.test(previous) &&
-        ((left >= 2 &&
-          KANA_WORD.test(phrase.slice(at)) &&
-          !(/^い[るたな]/.test(segment) && !/[てでにがはも]$/.test(previous)) &&
-          !/[でか]$/.test(previous)) ||
-          (left >= 3 &&
-            /[てで]$/.test(previous) &&
-            AFTER_TE.test(phrase.slice(at)) &&
-            !COPULA.test(phrase.slice(0, at + 2))) ||
-          (/[、。！？]\s*$/.test(phrase.slice(0, at)) && !/^\s/.test(segment)) ||
-          (NOUN_PARTICLE.test(phrase.slice(0, at)) &&
-            !(previous === 'で' && /^[あい]/.test(segment)) &&
-            KANA_CONTENT.test(phrase.slice(at))) ||
-          (left >= 2 &&
-            /[はがをにともでてばのな]$/.test(previous) &&
-            (KANJI.test(segment[0]!) || KATAKANA.test(segment[0]!) || LATIN.test(segment[0]!)))));
+      // Before a helper verb the segmenter's word ends don't matter: it reads は|いた as はい|た.
+      (left >= 3 && TE_FORM.test(before) && AFTER_TE.test(after)) ||
+      // を ends its phrase wherever it stands: 影響力を|もって.
+      (before.endsWith('を') && !/^([はば]|も(?!って)|こそ|[^ぁ-んァ-ヶー一-龥々])/.test(after)) ||
+      (words.has(at) &&
+        ((KANA_WORD.test(after) &&
+          !/[でか]$/.test(before) &&
+          !(/^い[るたな]/.test(after) && !/[てでにがはも]$/.test(before))) ||
+          (/[てで]$/.test(before) &&
+            AFTER_TE_MORE.test(after) &&
+            !COPULA.test(before + after.slice(0, 2))) ||
+          (/[、。！？]\s*$/.test(before) && !/^\s/.test(after)) ||
+          (NOUN_PARTICLE.test(before) &&
+            KANA_CONTENT.test(after) &&
+            !(before.endsWith('で') && /^[あい]/.test(after))) ||
+          (/[はがをにともでてばのな]$/.test(before) &&
+            (KANJI.test(after[0]!) || KATAKANA.test(after[0]!) || LATIN.test(after[0]!)))));
     const score = bracket ? -1 : Math.abs(left - right);
     if (seam && score < bestScore) {
       best = at;
       bestScore = score;
     }
-    at += segment.length;
-    previous = segment;
   }
   if (best < 0) return [phrase];
   return [...splitLong(phrase.slice(0, best)), ...splitLong(phrase.slice(best))];
@@ -217,6 +225,8 @@ function phrasesOf(text: string): string[] {
   let current = '';
   let openPending = false;
   let depth = 0;
+  let shortAside = false;
+  let at = 0;
   let previous = '';
   for (const { segment } of segmenter!.segment(text)) {
     const first = segment[0]!;
@@ -245,7 +255,7 @@ function phrasesOf(text: string): string[] {
       openPending ||
       joined ||
       last === ICON ||
-      (depth > 0 && OPENING.test(current) && current.length < 14)
+      (depth > 0 && shortAside && OPENING.test(current))
     )
       breakHere = false;
     else if (/^\s+$/.test(segment) || CLOSING.test(first)) breakHere = false;
@@ -266,9 +276,13 @@ function phrasesOf(text: string): string[] {
     current += segment;
     previous = segment;
     openPending = OPENING.test(segment.at(-1) ?? '');
+    at += segment.length;
     for (const c of segment) {
-      if (OPENING.test(c)) depth++;
-      else if (/[）」』】〕〉》)\]]/.test(c)) depth = Math.max(0, depth - 1);
+      if (OPENING.test(c)) {
+        depth++;
+        const inside = text.slice(at).search(/[）」』】〕〉》)\]]/);
+        shortAside = inside >= 0 && widthOf(text.slice(at, at + inside)) <= 11;
+      } else if (/[）」』】〕〉》)\]]/.test(c)) depth = Math.max(0, depth - 1);
     }
   }
   if (current) phrases.push(current);
