@@ -6,7 +6,8 @@ import { Settings } from './settings';
 /**
  * Music, sound effects and voice-over. Browsers only allow sound after a user gesture: music
  * and voice-over blocked that way (after a reload) start with the first tap or key press,
- * other failures to play are ignored.
+ * other failures to play are ignored. Nothing sounds while the app is closed or in the
+ * background: music and voice-over wait there and go on when it is back.
  */
 @Injectable({ providedIn: 'root' })
 export class AudioPlayer {
@@ -21,7 +22,16 @@ export class AudioPlayer {
   /** Effects still playing, so muting or the effects slider reaches them too. */
   private readonly playing = new Set<HTMLAudioElement>();
 
+  /** Music and voice-over that were cut off when the app went to the background. */
+  private readonly waiting = new Set<HTMLAudioElement>();
+
   constructor() {
+    if (typeof document !== 'undefined') {
+      const onVisibility = () => (document.hidden ? this.sleep() : this.wake());
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('pagehide', () => this.sleep());
+      window.addEventListener('pageshow', () => !document.hidden && this.wake());
+    }
     effect(() => {
       const volume = this.settings.music();
       const muted = this.settings.muted();
@@ -58,7 +68,37 @@ export class AudioPlayer {
     }
   }
 
+  private sleep(): void {
+    for (const a of [this.music, this.voice]) {
+      if (!a || a.paused) continue;
+      a.pause();
+      this.waiting.add(a);
+    }
+    // Effects are over in a moment: they don't come back later.
+    for (const a of this.playing) a.pause();
+    this.playing.clear();
+    if (this.speaking) {
+      this.speechRun++;
+      speechSynthesis.cancel();
+    }
+  }
+
+  private wake(): void {
+    const waiting = [...this.waiting];
+    this.waiting.clear();
+    for (const a of waiting) {
+      // Meanwhile replaced or stopped: stays quiet.
+      const wanted = () => this.music === a || this.voice === a;
+      if (wanted()) this.start(a, wanted);
+    }
+    if (this.speaking && !speechSynthesis.speaking) this.say();
+  }
+
   private speaking = false;
+  /** The sentences still to read aloud, the one being read first. */
+  private sentences: string[] = [];
+  /** Counts the runs of `say`, so events of a cancelled one are ignored. */
+  private speechRun = 0;
 
   /** True where the device can read Japanese aloud (the `ja-device` narrator). */
   static canSpeak(): boolean {
@@ -73,23 +113,38 @@ export class AudioPlayer {
     this.stopVoice();
     const volume = this.settings.voiceOver();
     if (!AudioPlayer.canSpeak() || !text.trim() || volume === 0 || this.settings.muted()) return;
-    const voices = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('ja'));
     // Long texts are read sentence by sentence: some devices stop a single long utterance.
-    const parts = text.match(/[^。！？!?\n]+[。！？!?]*|\n/g)?.filter((t) => t.trim()) ?? [text];
-    for (const part of parts) {
-      const u = new SpeechSynthesisUtterance(part);
+    this.sentences = text.match(/[^。！？!?\n]+[。！？!?]*|\n/g)?.filter((t) => t.trim()) ?? [text];
+    this.speaking = true;
+    if (!document.hidden) this.say();
+  }
+
+  /** Reads the sentences that are left, from the start of the first one. */
+  private say(): void {
+    const run = ++this.speechRun;
+    const voices = speechSynthesis
+      .getVoices()
+      .filter((v) => v.lang.replace('_', '-').startsWith('ja'));
+    const voice = voices.find((v) => v.localService) ?? voices[0];
+    for (const sentence of this.sentences) {
+      const u = new SpeechSynthesisUtterance(sentence);
       u.lang = 'ja-JP';
-      u.volume = volume;
+      u.volume = this.settings.voiceOver();
       u.rate = 1;
-      const voice = voices.find((v) => v.localService) ?? voices[0];
       if (voice) u.voice = voice;
+      u.onend = () => {
+        if (run !== this.speechRun) return;
+        this.sentences = this.sentences.slice(1);
+        if (!this.sentences.length) this.speaking = false;
+      };
       speechSynthesis.speak(u);
     }
-    this.speaking = true;
   }
 
   private stopSpeech(): void {
+    this.speechRun++;
     if (AudioPlayer.canSpeak()) speechSynthesis.cancel();
+    this.sentences = [];
     this.speaking = false;
   }
 
@@ -135,7 +190,7 @@ export class AudioPlayer {
 
   effect(name: string): void {
     const src = this.library.effect(name);
-    if (!src || this.settings.effects() === 0 || this.settings.muted()) return;
+    if (!src || this.settings.effects() === 0 || this.settings.muted() || document.hidden) return;
     let loaded = this.effects.get(src);
     if (!loaded) {
       loaded = new Audio(src);
@@ -167,6 +222,10 @@ export class AudioPlayer {
 
   /** Plays `a`; if the browser waits for a gesture, on the first one while `wanted` holds. */
   private start(a: HTMLAudioElement, wanted: () => boolean): void {
+    if (document.hidden) {
+      this.waiting.add(a);
+      return;
+    }
     a.play().catch((e: unknown) => {
       if ((e as Error).name !== 'NotAllowedError') return;
       const retry = () => {
