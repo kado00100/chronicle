@@ -7977,13 +7977,13 @@
   "full": "電気を導入する（ここを押してください）"
  },
  "2p-S5SpecialVoteALT2.5": {
-  "full": "。"
+  "full": "\u200b"
  },
  "2p-S5SpecialVoteALT2.6": {
   "full": "電気を拒む（ここを押してください）"
  },
  "2p-S5SpecialVoteALT2.7": {
-  "full": "。"
+  "full": "\u200b"
  },
  "UniEvent2-UltimateDisease2.1": {
   "full": "**投票の結果**"
@@ -8034,7 +8034,7 @@
   "full": "ここを押して続けてください"
  },
  "HunterConf3.7": {
-  "full": "。"
+  "full": "\u200b"
  },
  "EvilHunter1Event2.1": {
   "full": "**投票の結果**"

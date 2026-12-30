@@ -139,7 +139,7 @@ const HELPER =
   /^(ある|あった|あろう|ない|なかった|いる|いた|いない|なる|なった|しまった)(だろう)?[。、！？」』）]/;
 /** Kana words a long run of kana can break before. */
 const KANA_WORD =
-  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうもば])な[るっ]|(?<=ば)なら|(?<=ば)なり|はじめ|どん[など]|どう[しやも]|なぜ|なんと|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
+  /^(こと|もの|とき|ところ|ため|よう(?=[なにだで])|わけ|はず|いる|いた(?![だすっ])|いない|しまう|しまっ|くださ|ある|あっ|(?<![ァ-ヶー])でき|(?<=[にくとうもば])な[るっ]|(?<=ば)なら|(?<=ば)なり|はじめ|かつて|どん[など]|どう[しやも]|なぜ|なんと|くれ|おく|いく|くる|そう(?![とだな])|いう|わか|たくさん|まったく|かも|だろう|でしょう|でござ|あり|かまい|つもり|すべて|ずっと|ついに|ほか|まま|あいだ|あまり|いくら|いくつ|たしか|おそらく|すっかり|ますます|あらゆる|ついて|かどうか|という|ひとつ|ふたり|それ|これ|その|この|もっと|よい|よく|うえ|なか(?!っ)|まま|やって|ひそか|ふさわ|こっそり|そっと|はっきり|ほとんど|もたら|めったに|たちまち|いとこ|かなり|とりわけ|すでに|やはり|わずか|さまざま|さらに|きっと|もちろん|おぞまし|いつ[もか]|とどま|いっそう|いまだ|ひとり|あなた|どちら|どれほど|みな|みんな)/;
 
 /** Helper verbs after て: 拝見させて|いただきたい, 知れ渡って|おります. */
 const AFTER_TE_MORE =
@@ -308,8 +308,9 @@ function phrasesOf(text: string): string[] {
     const before = merged.at(-1);
     const together =
       before !== undefined &&
-      ((widthOf(before) + widthOf(phrase) <= 13 &&
-        (ATTACHED.test(before) || (FIRST_HALF.test(before) && SECOND_HALF.test(phrase)))) ||
+      (STICKS.test(before) ||
+        (widthOf(before) + widthOf(phrase) <= 13 &&
+          (ATTACHED.test(before) || (FIRST_HALF.test(before) && SECOND_HALF.test(phrase)))) ||
         (widthOf(before) + widthOf(phrase) <= 16 &&
           HIRAGANA.test(before.at(-1)!) &&
           HELPER.test(phrase)));
@@ -397,6 +398,11 @@ export function bracketParts(piece: string, last: boolean): TextRun[] {
     if (seamAfter) free(ZWSP);
   });
   return runs;
+}
+
+/** A choice's text without the 。 that ends it (one inside, between two sentences, stays). */
+export function withoutFullStop(text: string): string {
+  return text.replace(/。(\**)\s*$/, '$1');
 }
 
 /** Splits closing marks off the start of a text: they belong to what stands before it. */

@@ -33,25 +33,25 @@
       } @else if (afterPanels(list, $index) && !o.disabled) {
         <!-- The way on after a location's actions (e.g. to the next round): a plate. -->
         <button type="button" class="btn round-link" (click)="game.tap(o.id)">
-          <cr-rich-text [text]="game.text(o.key)" [args]="o.args" />
+          <cr-rich-text choice [text]="game.text(o.key)" [args]="o.args" />
         </button>
       } @else if (o.id === primaryLink()) {
         <button type="button" class="btn continue-inline" (click)="game.tap(o.id)">
           @if (o.role === 'continue') {
             続ける
           } @else {
-            <cr-rich-text [text]="game.text(o.key)" [args]="o.args" />
+            <cr-rich-text choice [text]="game.text(o.key)" [args]="o.args" />
           }
         </button>
       } @else if (o.disabled) {
-        <cr-rich-text class="used-link" [text]="game.text(o.key)" [args]="o.args" />
+        <cr-rich-text choice class="used-link" [text]="game.text(o.key)" [args]="o.args" />
       } @else if (o.key === setupContinue) {
         <button type="button" class="btn confirm setup-continue" (click)="game.tap(o.id)">
           {{ library.text('UI/ItemObtain/ViewArea/Acceptbtn/Text (TMP)', 'Accept') }}
         </button>
       } @else {
         <button type="button" class="story-link" (click)="game.tap(o.id)">
-          <cr-rich-text [text]="game.text(o.key)" [args]="o.args" />
+          <cr-rich-text choice [text]="game.text(o.key)" [args]="o.args" />
         </button>
       }
     }

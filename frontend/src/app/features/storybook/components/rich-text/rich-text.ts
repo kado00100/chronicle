@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { parseMarkup } from '@chronicle/engine';
 
 type Span = ReturnType<typeof parseMarkup>[number];
@@ -10,6 +17,7 @@ import {
   phraseBreakAll,
   type TextRun,
   trailingBrackets,
+  withoutFullStop,
 } from '../../../../core/services/literals';
 
 type TextSpan = Extract<Span, { t: 'text' }>;
@@ -32,6 +40,8 @@ export class RichText {
   protected readonly library = inject(Library);
   readonly text = input.required<string>();
   readonly args = input<string[]>([]);
+  /** A choice or button: shown without the Japanese full stop at its end. */
+  readonly choice = input(false, { transform: booleanAttribute });
 
   /**
    * What follows an icon without a seam (punctuation; in Japanese the rest of the phrase, as in
@@ -42,8 +52,9 @@ export class RichText {
    */
   protected readonly spans = computed(() => {
     const translator = this.library.translator();
+    const filled = fillArgs(this.text(), this.args() ?? [], translator);
     let spans: (Span & { tail?: TextSpan; lead?: TextSpan; head?: string; trail?: Trail })[] =
-      parseMarkup(fillArgs(this.text(), this.args() ?? [], translator));
+      parseMarkup(this.choice() ? withoutFullStop(filled) : filled);
     if (translator) {
       const pieces = phraseBreakAll(
         spans.map((s) => (s.t === 'text' ? s.text : s.t === 'newline' ? '\n' : null)),

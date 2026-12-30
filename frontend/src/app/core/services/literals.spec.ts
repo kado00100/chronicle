@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bracketParts, phraseBreak, phraseBreakAll } from './literals';
+import { bracketParts, phraseBreak, phraseBreakAll, withoutFullStop } from './literals';
 
 const seams = (text: string) => phraseBreak(text).split('\u200b');
 
@@ -73,6 +73,12 @@ describe('phraseBreak', () => {
   it('breaks before set turns, never inside a katakana word', () => {
     expect(seams('この件について、')).toEqual(['この件に', 'ついて、']);
     expect(phraseBreak('トランシルヴァニアの')).toBe('トランシルヴァニアの');
+  });
+
+  it('drops only the full stop that ends a choice', () => {
+    expect(withoutFullStop('加わろう。力を捧げる。')).toBe('加わろう。力を捧げる');
+    expect(withoutFullStop('**儀式。**')).toBe('**儀式**');
+    expect(withoutFullStop('「はい。」')).toBe('「はい。」');
   });
 
   it('never leaves この at the end of a line', () => {
