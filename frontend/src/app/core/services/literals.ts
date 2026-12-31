@@ -9,12 +9,14 @@ import { escapeMarkup } from '@chronicle/engine';
  * - `regex`: [pattern, replacement]; `%1`, `%2` … stand for the captured parts, which are
  *   translated in turn
  * - `sub`: pieces inside a longer value (longest first)
+ * - `words`: the words of the Japanese texts, most frequent first (see {@link useWords})
  * - `answers`: translated ways to type a word the story asks for (prompt variable → typed → expected)
  */
 export interface Literals {
   exact?: Record<string, string>;
   regex?: [string, string][];
   sub?: Record<string, string>;
+  words?: string;
   answers?: Record<string, Record<string, string>>;
 }
 
@@ -115,10 +117,56 @@ const HIRAGANA = /[\u3040-\u309f]/;
 const CLOSING = /[、。，．！？!?）」』】〕〉》…‥ー・：；:;,.)\]\u2014\u2015\u30fc]/;
 const OPENING = /[「『（【〔〈《(\[]/;
 const LATIN = /[0-9A-Za-z０-９Ａ-Ｚａ-ｚ$＄]/;
-const segmenter =
+
+/** Splits a Japanese text into words. */
+interface WordSegmenter {
+  segment(text: string): Iterable<{ segment: string }>;
+}
+let segmenter: WordSegmenter | undefined =
   typeof Intl !== 'undefined' && 'Segmenter' in Intl
     ? new Intl.Segmenter('ja', { granularity: 'word' })
     : undefined;
+
+/** What the word list can't split: kanji or katakana in a row; a letter or number; any other sign. */
+const RUN = /[ぁ-ゟァ-ヺー-ヿ㐀-鿿々]+|[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]+|./gsu;
+const SAME_SCRIPT = /^(?:[㐀-鿿々]+|[ァ-ヺー-ヿ]+)/;
+
+/**
+ * Uses a list of words, most frequent first, instead of the browser's own segmenter: Chrome on
+ * Android ships without the Japanese dictionary and takes any row of hiragana for one word, so
+ * its lines had far fewer places to break. The split with the most frequent words wins.
+ */
+export function useWords(list: string | undefined): void {
+  if (!list) return;
+  const cost = new Map(list.split(' ').map((word, rank) => [word, Math.log(rank + 20)]));
+  const longest = Math.max(...[...cost.keys()].map((word) => word.length));
+  const split = (run: string): string[] => {
+    // best[i]: the cheapest split of the first i letters, and where its last word starts.
+    const best: { cost: number; from: number }[] = [{ cost: 0, from: 0 }];
+    const offer = (from: number, to: number, price: number) => {
+      const total = best[from]!.cost + price;
+      if (!best[to] || total < best[to].cost) best[to] = { cost: total, from };
+    };
+    for (let at = 0; at < run.length; at++) {
+      if (!best[at]) continue;
+      for (let to = at + 1; to <= Math.min(run.length, at + longest); to++) {
+        const price = cost.get(run.slice(at, to));
+        if (price !== undefined) offer(at, to, price);
+      }
+      const row = SAME_SCRIPT.exec(run.slice(at))?.[0].length ?? 0;
+      if (row) offer(at, at + row, 9);
+      else offer(at, at + 1, 14);
+    }
+    const words: string[] = [];
+    for (let to = run.length; to > 0; to = best[to]!.from)
+      words.unshift(run.slice(best[to]!.from, to));
+    return words;
+  };
+  segmenter = {
+    segment: (text) =>
+      [...text.matchAll(RUN)].flatMap(([run]) => split(run).map((segment) => ({ segment }))),
+  };
+}
 
 /** Stands for an icon among the text. */
 const ICON = '\ufffc';
@@ -167,11 +215,28 @@ const STICKS = /(この|その|あの|どの|こんな|そんな|どんな|我�
 /** である is one word: もので|あった would tear it. */
 const COPULA = /であ.?$/;
 
+/**
+ * Seams for a phrase that has none of the better ones and is still wide, at the `|`: before the
+ * auxiliaries that end a sentence (なれなかった|だろう), after a clause (せずには|いられない) and
+ * between the parts of a name (ヴラド・|ドラキュラ).
+ */
+const SOFT_TURN =
+  /(かも\|しれ|[ただ]\|なら[）、]|[たるいなぬんう]\|(だろう|でしょう|らし[いくか]|かもしれ|のであ|のだ(?!が)|のです|のでは|ばかり|べき|はず|ほど|など|からで|からこ)|[^\u3040-\u309f、。]\|(である|であっ|であろ|であり|ではな|でしかな)|[^っん]なの\|(である|であっ|だろう|では)|う(と|とは|とも)\|し|[うくたるいど]と(は|も)?\|(い[うわっ]|思|し[てた])|ずに(は|も)?\|(?![はも])|ては\||(なければ|ければ|れば|なら|(?<!も)たら|だら)\|(?!な[いらかけ]|ず|ぬ|ん|ねば|[、。])|(だけ|ばかり)[でに](は|も)?\||[ァ-ヶー]{2}[・＝]\|[ァ-ヶー]{2}|^[「『（]?(もし|まだ|ただ|もう|また)\|)/;
+/** What a phrase is not torn before, even at such a seam. */
+const NOT_SOFT = /^([ぁぃぅぇぉっゃゅょゎんー]|[はがをにへもと](?![ぁ-ん]{2})|[、。！？])/;
+/** The particle that ends a wide phrase's first half, before another word of the segmenter. */
+const SOFT_PARTICLE =
+  /([\u3400-\u9fff々ァ-ヶー][はがをにとものでへ]|[ぁ-ん](には|では|とは|にも|でも|への|との|から|まで|こそ|さえ|の|に|が|を|(?<!も)て))$/;
+const SOFT_WORD =
+  /^(?!(みつ|めさ|めか|えら|まし|まれ|つれ|たれ|たう|うち[^にはの]|じん|やりと|どな|さね|こし|ぞ|ぼ|わせ|た[かくいがり]|つか[ぬなず]|なく|の|は|が|を|に|へ|と|も|か|よ|ね|な[いくけかんのら]|だ|で|し[かま]|さ[えせれ]|す|たち|れ|ら|る|ん|い[るたいけな]|お[りいか]|ござ|ほ[どし]|き|く[るれくいかり]|け|ば|ま[でいすせ]|や[らす]|ぶ))[ぁ-ん]{2}/;
+
 /** Width in full-width characters. */
 const widthOf = (s: string) => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 0x250 ? 0.5 : 1), 0);
 
 /** Phrases wider than this are split where they can be. */
 const LONG = 5;
+/** Phrases wider than this are split even at a seam that is less good. */
+const TOO_LONG = 6;
 
 /**
  * Splits a phrase that would leave much of a phone's line empty at its best inner seam: the
@@ -188,6 +253,8 @@ function splitLong(phrase: string): string[] {
   const least = CLOSING.test(phrase.at(-1)!) && total < 7 ? 4 : 3;
   let best = -1;
   let bestScore = Infinity;
+  let soft = -1;
+  let softScore = Infinity;
   for (let at = 1; at < phrase.length; at++) {
     const before = phrase.slice(0, at);
     const after = phrase.slice(at);
@@ -230,7 +297,20 @@ function splitLong(phrase: string): string[] {
       best = at;
       bestScore = score;
     }
+    const softSeam =
+      total > TOO_LONG &&
+      right >= (CLOSING.test(phrase.at(-1)!) ? 4 : 3) &&
+      (words.has(at) || /^(だろう|でしょう|しれ[なまぬ]|なら[）、])/.test(after)) &&
+      !NOT_SOFT.test(after) &&
+      !COPULA.test(before + after.slice(0, 2)) &&
+      (SOFT_TURN.test(before + '|' + after) ||
+        (SOFT_PARTICLE.test(before) && SOFT_WORD.test(after)));
+    if (softSeam && score < softScore) {
+      soft = at;
+      softScore = score;
+    }
   }
+  if (best < 0) best = soft;
   if (best < 0) return [phrase];
   return [...splitLong(phrase.slice(0, best)), ...splitLong(phrase.slice(best))];
 }

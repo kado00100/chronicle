@@ -92,7 +92,8 @@
       <footer class="ending">
         @if (game.newEnding(); as passage) {
           <p class="unlocked">
-            エンディング「<strong>{{ endingTitle(passage) }}</strong>」を解放しました。
+            エンディング<wbr />「<strong>{{ endingTitle(passage) }}</strong
+            >」を<wbr />解放しました。
           </p>
         }
         <p class="played">プレイ時間：{{ playTime() }}</p>
@@ -124,7 +125,9 @@
   >
     <div class="undo">
       <h2 class="heading">直前の選択を取り消しますか？</h2>
-      <p>前のページがもう一度表示されます。他のプレイヤーの秘密のページでないか確かめてください。</p>
+      <p>
+        前のページがもう一度表示されます。他のプレイヤーの秘密のページでないか確かめてください。
+      </p>
       <div class="row">
         <button crAutofocus type="button" class="btn" (click)="confirmUndo.set(false)">
           やめる

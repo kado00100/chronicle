@@ -164,6 +164,8 @@
 }
 .unlocked {
   font-size: 1.15rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .paused {
   margin: 0 0 0.25rem;

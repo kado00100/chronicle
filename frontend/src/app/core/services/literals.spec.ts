@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bracketParts, phraseBreak, phraseBreakAll, withoutFullStop } from './literals';
+import { bracketParts, phraseBreak, phraseBreakAll, useWords, withoutFullStop } from './literals';
 
 const seams = (text: string) => phraseBreak(text).split('\u200b');
 
@@ -87,5 +87,19 @@ describe('phraseBreak', () => {
 
   it('leaves other languages alone', () => {
     expect(phraseBreak('Turn to page 3.')).toBe('Turn to page 3.');
+  });
+});
+
+describe('useWords', () => {
+  it('breaks rows of hiragana with its own words, whatever the browser knows', () => {
+    useWords('の は が た で ある ない だろう かも しれ もの まで ここ それ から あった');
+    expect(seams('箱はここまでである。')).toEqual(['箱は', 'ここまでである。']);
+    expect(seams('ヴラド・ドラキュラの箱')).toEqual(['ヴラド・', 'ドラキュラの', '箱']);
+    expect(seams('箱が光ったのかもしれないが、')).toEqual([
+      '箱が',
+      '光ったの',
+      'かも',
+      'しれないが、',
+    ]);
   });
 });
