@@ -90,9 +90,9 @@
 
     @if (game.isEnding()) {
       <footer class="ending">
-        @if (game.newEnding(); as passage) {
+        @if (game.newEnding()) {
           <p class="unlocked">
-            エンディング<wbr />「<strong>{{ endingTitle(passage) }}</strong
+            エンディング<wbr />「<strong>{{ endingTitle() }}</strong
             >」を<wbr />解放しました。
           </p>
         }

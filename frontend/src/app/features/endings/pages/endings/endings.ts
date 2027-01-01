@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { resolveText } from '@chronicle/engine';
 import { SCENARIOS, type ScenarioId } from '../../../../core/services/content';
 import { Game } from '../../../../core/services/game';
+import { plainTitle } from '../../../../core/services/literals';
 import { Library } from '../../../../core/services/library';
 import { SaveStore } from '../../../../core/services/save-store';
 import { Settings } from '../../../../core/services/settings';
@@ -22,6 +23,9 @@ import { Tabs } from '../../../../shared/components/tabs/tabs';
  */
 /** The scenarios in the original's order (its achievement texts follow it). */
 const SCENARIOS_IN_ORIGINAL: string[] = ['cost-of-disease', 'fear-of-the-unknown', 'a-time-of-war'];
+
+/** Words for a title's variables, for endings reached before the app kept their values. */
+const TITLE_FALLBACK: Record<string, string> = { townname: '町', warden: '院長' };
 
 @Component({
   selector: 'cr-endings',
@@ -65,6 +69,7 @@ export class Endings {
   protected readonly endings = computed(() => {
     const { scenario, strings } = this.content.value() ?? {};
     const reached = this.unlocks.value()?.endings ?? {};
+    const kept = this.unlocks.value()?.titleArgs ?? {};
     const order = this.library
       .list('@PassageTracker.endingPassageList')
       .filter((p) => scenario?.passages[p]);
@@ -77,9 +82,11 @@ export class Endings {
         unlocked: !!reached[passage],
         title:
           title?.t === 'text' && strings
-            ? resolveText(strings, title.key, this.settings.readingMode(), 'title').replace(
-                /\*/g,
-                '',
+            ? plainTitle(
+                resolveText(strings, title.key, this.settings.readingMode(), 'title'),
+                kept[passage] ??
+                  (title.args ?? []).map((a) => ('var' in a ? (TITLE_FALLBACK[a.var] ?? '') : '')),
+                this.library.translator(),
               )
             : passage,
         date: reached[passage] ? new Date(reached[passage]).toLocaleDateString() : '',

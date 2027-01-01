@@ -324,7 +324,7 @@ export class Game {
     if (this.content()?.scenario.passages[current]?.tags.includes('ending')) {
       this.audio.playEndingMusic();
       void this.saves
-        .unlock(this.scenarioId(), current)
+        .unlock(this.scenarioId(), current, this.titleArgs())
         .then((first) => first && this.newEnding.set(current));
     }
   }

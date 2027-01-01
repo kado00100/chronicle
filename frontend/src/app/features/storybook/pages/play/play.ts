@@ -22,7 +22,7 @@ import { SavedGames } from '../../../../core/services/saved-games';
 import { bugReportUrl } from '../../../../core/utils/bug-report';
 import { Autofocus } from '../../../../shared/directives/autofocus/autofocus';
 import { JA_DEVICE_VOICE, Library } from '../../../../core/services/library';
-import { fillArgs } from '../../../../core/services/literals';
+import { fillArgs, plainTitle } from '../../../../core/services/literals';
 import { Settings } from '../../../../core/services/settings';
 import { LogBook } from '../../components/log-book/log-book';
 import { RoundBar } from '../../../../shared/components/round-bar/round-bar';
@@ -251,20 +251,10 @@ export class Play {
       .replace(/\n{2,}/g, '\n');
   }
 
-  private readonly endingTitles = computed(() => {
-    const content = this.game.content();
-    const titles: Record<string, string> = {};
-    for (const p of Object.values(content?.scenario.passages ?? {})) {
-      const title = p.body.find((n) => n.t === 'text' && n.kind === 'title');
-      if (p.tags.includes('ending') && title?.t === 'text')
-        titles[p.name] = this.game.text(title.key, 'title').replace(/\*/g, '');
-    }
-    return titles;
-  });
-
-  protected endingTitle(passage: string): string {
-    return this.endingTitles()[passage] ?? '';
-  }
+  /** The title of the ending on the page. */
+  protected readonly endingTitle = computed(() =>
+    plainTitle(this.game.title(), this.game.titleArgs(), this.library.translator()),
+  );
 
   /** Help, mid-game; its Back returns here. */
   protected async toHelp(): Promise<void> {

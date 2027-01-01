@@ -43,6 +43,8 @@ export interface UndoStep {
 export interface Unlocks {
   scenario: ScenarioId;
   endings: Record<string, number>;
+  /** What filled the placeholders of an ending's title when it was reached (the town's name). */
+  titleArgs?: Record<string, string[]>;
 }
 
 const DB = 'chronicle';
@@ -143,10 +145,15 @@ export class SaveStore {
   }
 
   /** Records an ending; returns true the first time. */
-  async unlock(scenario: ScenarioId, passage: string): Promise<boolean> {
+  async unlock(
+    scenario: ScenarioId,
+    passage: string,
+    titleArgs: string[] = [],
+  ): Promise<boolean> {
     const current = await this.unlocks(scenario);
     if (current.endings[passage]) return false;
     current.endings[passage] = Date.now();
+    if (titleArgs.length) current.titleArgs = { ...current.titleArgs, [passage]: titleArgs };
     await request((await this.store(UNLOCKS, 'readwrite')).put(current));
     return true;
   }

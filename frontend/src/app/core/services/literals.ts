@@ -111,6 +111,17 @@ export function fillArgs(
   return translator ? filled.replace(JA_SPACE, '') : filled;
 }
 
+/** A filled title as plain words, without markup. */
+export function plainTitle(
+  text: string,
+  args: readonly string[],
+  translator?: LiteralTranslator,
+): string {
+  return fillArgs(text, args, translator)
+    .replace(/\\(.)|\*/g, '$1')
+    .trim();
+}
+
 const KANJI = /[\u3400-\u9fff\u3005\u3006\u30f6]/;
 const KATAKANA = /[\u30a0-\u30ff\uff66-\uff9f]/;
 const HIRAGANA = /[\u3040-\u309f]/;
