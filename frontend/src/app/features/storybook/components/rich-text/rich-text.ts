@@ -13,6 +13,7 @@ import { Library } from '../../../../core/services/library';
 import {
   bracketParts,
   fillArgs,
+  withBreaks,
   leadingMarks,
   phraseBreakAll,
   type TextRun,
@@ -52,7 +53,9 @@ export class RichText {
    */
   protected readonly spans = computed(() => {
     const translator = this.library.translator();
-    const filled = fillArgs(this.text(), this.args() ?? [], translator);
+    const filled = translator
+      ? fillArgs(withBreaks(this.text()), this.args() ?? [], translator, withBreaks)
+      : fillArgs(this.text(), this.args() ?? []);
     let spans: (Span & { tail?: TextSpan; lead?: TextSpan; head?: string; trail?: Trail })[] =
       parseMarkup(this.choice() ? withoutFullStop(filled) : filled);
     if (translator) {

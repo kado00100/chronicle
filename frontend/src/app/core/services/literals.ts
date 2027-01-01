@@ -18,6 +18,8 @@ export interface Literals {
   sub?: Record<string, string>;
   words?: string;
   answers?: Record<string, Record<string, string>>;
+  /** Where lines may break, per text (see `withBreaks`). */
+  breaks?: Record<string, string>;
 }
 
 /** The original app's Unity and Harlowe tags, as string-table markup. */
@@ -97,6 +99,7 @@ export function fillArgs(
   text: string,
   args: readonly string[],
   translator?: LiteralTranslator,
+  seams: (value: string) => string = (value) => value,
 ): string {
   const filled = text.replace(/\{(\d+)\}/g, (whole, n: string) => {
     const raw = args[Number(n)];
@@ -104,7 +107,7 @@ export function fillArgs(
     const value = String(raw);
     const tagged = normalizeTags(value);
     const translated = translator?.translate(tagged);
-    if (translated !== undefined) return translated;
+    if (translated !== undefined) return seams(translated);
     if (tagged !== value) return tagged;
     return escapeMarkup(value);
   });
@@ -177,6 +180,42 @@ export function useWords(list: string | undefined): void {
     segment: (text) =>
       [...text.matchAll(RUN)].flatMap(([run]) => split(run).map((segment) => ({ segment }))),
   };
+}
+
+/** Marks a seam found beforehand; only between {@link withBreaks} and {@link phraseBreakAll}. */
+const SEAM = '\ue000';
+let seamsOf: Record<string, string> = {};
+
+/** The seams of all texts (`breaks.ja.json`, made by tools/ja-breaks). */
+export function useBreaks(table: Record<string, string> | undefined): void {
+  seamsOf = table ?? {};
+}
+
+/** FNV-1a of a text, as in tools/ja-breaks: the key of its seams. */
+function hashOf(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * A text with its seams marked, when they were found beforehand with a full dictionary: each
+ * letter of the code is the distance to the next seam (base 36, `~` for 35 more). A text
+ * changed since then has none and is split by the rules below.
+ */
+export function withBreaks(text: string): string {
+  const code = seamsOf[hashOf(text)];
+  if (!code) return text;
+  let out = '';
+  let from = 0;
+  let to = 0;
+  for (const c of code) {
+    to += c === '~' ? 35 : parseInt(c, 36);
+    if (c === '~') continue;
+    out += text.slice(from, to) + SEAM;
+    from = to;
+  }
+  return out + text.slice(from);
 }
 
 /** Stands for an icon among the text. */
@@ -421,12 +460,20 @@ function phrasesOf(text: string): string[] {
  */
 export function phraseBreakAll(broken: readonly (string | null)[]): (string | null)[] {
   // Texts broken before (e.g. put together from several) are broken anew.
-  const pieces = broken.map((p) => p?.replaceAll(ZWSP, '') ?? null);
+  const marked = broken.map((p) => p?.replaceAll(ZWSP, '') ?? null);
+  const pieces = marked.map((p) => p?.replaceAll(SEAM, '') ?? null);
   const text = pieces.map((p) => p ?? ICON).join('');
-  if (!segmenter || !/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return [...pieces];
+  const known = marked.some((p) => p?.includes(SEAM));
+  if ((!segmenter && !known) || !/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return [...pieces];
   const cuts = new Set<number>();
   let at = 0;
-  for (const phrase of phrasesOf(text)) {
+  const phrases = known
+    ? marked
+        .map((p) => p ?? ICON)
+        .join('')
+        .split(SEAM)
+    : phrasesOf(text);
+  for (const phrase of phrases) {
     // Whatever the browser's segmenter says: never right after an opening bracket.
     let cut = at;
     while (cut > 0 && OPENING.test(text[cut - 1]!)) cut--;
@@ -510,5 +557,5 @@ export function trailingBrackets(text: string): [string, string] {
 
 /** {@link phraseBreakAll} for one text. */
 export function phraseBreak(text: string): string {
-  return phraseBreakAll([text])[0]!;
+  return phraseBreakAll([withBreaks(text)])[0]!;
 }

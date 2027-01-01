@@ -7,7 +7,7 @@ import {
   type UiText,
 } from '@chronicle/engine';
 import { Settings } from './settings';
-import { LiteralTranslator, type Literals, useWords } from './literals';
+import { LiteralTranslator, type Literals, useBreaks, useWords } from './literals';
 
 const BASE = 'content';
 
@@ -144,6 +144,7 @@ export class Library {
     ]);
     if (this.settings.language() !== language) return;
     useWords(literals?.words);
+    useBreaks(literals?.breaks);
     this.texts.set({ ...this.englishTexts, ...texts });
     this.literals.set(literals);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bracketParts, phraseBreak, phraseBreakAll, useWords, withoutFullStop } from './literals';
+import { bracketParts, phraseBreak, phraseBreakAll, useBreaks, useWords, withoutFullStop } from './literals';
 
 const seams = (text: string) => phraseBreak(text).split('\u200b');
 
@@ -73,6 +73,15 @@ describe('phraseBreak', () => {
   it('breaks before set turns, never inside a katakana word', () => {
     expect(seams('この件について、')).toEqual(['この件に', 'ついて、']);
     expect(phraseBreak('トランシルヴァニアの')).toBe('トランシルヴァニアの');
+  });
+
+  it('uses the seams found beforehand for a text it knows', () => {
+    // The key is the FNV-1a hash of the text.
+    let h = 0x811c9dc5;
+    for (const c of 'あいうえお') h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
+    useBreaks({ [(h >>> 0).toString(36)]: '21' });
+    expect(seams('あいうえお')).toEqual(['あい', 'う', 'えお']);
+    useBreaks(undefined);
   });
 
   it('drops only the full stop that ends a choice', () => {
