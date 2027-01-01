@@ -37,7 +37,7 @@
     <div class="center">
       <h1 #title class="heading title" [class.hub]="game.isHub()" tabindex="-1">
         @if (game.title()) {
-          <cr-rich-text [text]="game.title()" />
+          <cr-rich-text [text]="game.title()" [args]="game.titleArgs()" />
         }
       </h1>
       <p class="clock" [attr.aria-label]="'プレイ時間 ' + playTime()">⏱ {{ playTime() }}</p>

@@ -17,7 +17,7 @@ import { isScenarioId, loadContent, type ScenarioContent, type ScenarioId } from
 import { boxOnly, revealPlainContinues, takeBoxesTogether } from '../utils/auto-steps';
 import { ROUNDS, roundPosition, roundsAfter } from '../utils/rounds';
 import { migrateSave } from '../utils/save-migration';
-import { titleKey } from '../utils/story-output';
+import { titleOf } from '../utils/story-output';
 import { withTextKinds } from '../utils/text-kinds';
 import { newSaveId, SAVE_VERSION, SaveStore, type GameSetup, type UndoStep } from './save-store';
 import { Settings } from './settings';
@@ -100,10 +100,13 @@ export class Game {
     const done = this.roundsDone();
     return done >= ROUNDS ? undefined : roundPosition(done + 1);
   });
+  private readonly titleOut = computed(() => titleOf(this.view()?.output ?? []));
   readonly title = computed(() => {
-    const key = titleKey(this.view()?.output ?? []);
-    return key ? this.text(key, 'title') : '';
+    const title = this.titleOut();
+    return title ? this.text(title.key, 'title') : '';
   });
+  /** What fills the title's placeholders. */
+  readonly titleArgs = computed(() => this.titleOut()?.args ?? []);
 
   private story?: Story;
   /**

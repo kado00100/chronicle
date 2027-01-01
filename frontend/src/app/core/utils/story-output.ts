@@ -45,9 +45,9 @@ export function withoutLink(out: Out[], id: number): Out[] {
 }
 
 /** First title of a passage's output (its heading in the original). */
-export function titleKey(out: Out[]): string | undefined {
+export function titleOf(out: Out[]): TextOut | undefined {
   for (const o of out) {
-    if (o.t === 'text' && o.kind === 'title') return o.key;
+    if (o.t === 'text' && o.kind === 'title') return o;
     if (o.t === 'text') return undefined;
   }
   return undefined;
